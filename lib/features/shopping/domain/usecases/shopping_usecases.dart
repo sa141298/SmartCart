@@ -1,0 +1,54 @@
+import 'package:injectable/injectable.dart';
+import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
+import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
+import 'package:smartcart/features/shopping/domain/repositories/shopping_repository.dart';
+
+@lazySingleton
+class GetActiveLists {
+  final ShoppingRepository _repository;
+  GetActiveLists(this._repository);
+  Stream<List<ShoppingListEntity>> call() => _repository.watchActiveLists();
+}
+
+@lazySingleton
+class CreateShoppingList {
+  final ShoppingRepository _repository;
+  CreateShoppingList(this._repository);
+  Future<int> call(ShoppingListEntity list) => _repository.createList(list);
+}
+
+@lazySingleton
+class AddItemToList {
+  final ShoppingRepository _repository;
+  AddItemToList(this._repository);
+  Future<int> call(ShoppingItemEntity item) => _repository.addItem(item);
+}
+
+@lazySingleton
+class MarkItemPurchased {
+  final ShoppingRepository _repository;
+  MarkItemPurchased(this._repository);
+  Future<void> call(int itemId, {double? realPrice, int? quantityBought}) =>
+      _repository.markItemPurchased(itemId, realPrice: realPrice, quantityBought: quantityBought);
+}
+
+@lazySingleton
+class DuplicateList {
+  final ShoppingRepository _repository;
+  DuplicateList(this._repository);
+  Future<int> call(int listId) => _repository.duplicateList(listId);
+}
+
+@lazySingleton
+class CompleteShoppingList {
+  final ShoppingRepository _repository;
+  CompleteShoppingList(this._repository);
+  Future<void> call(int listId) => _repository.completeList(listId);
+}
+
+@lazySingleton
+class GetShoppingListById {
+  final ShoppingRepository _repository;
+  GetShoppingListById(this._repository);
+  Stream<ShoppingListEntity?> call(int id) => _repository.watchListById(id);
+}
