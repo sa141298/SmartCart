@@ -50,8 +50,8 @@ class ScTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hint,
         labelText: label,
-        prefixIcon: prefix,
-        suffixIcon: suffix,
+        prefix: prefix,
+        suffix: suffix,
       ),
     );
   }

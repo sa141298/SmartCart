@@ -4,7 +4,7 @@ class CurrencyFormatter {
   CurrencyFormatter._();
 
   static final NumberFormat _currencyFormat = NumberFormat.currency(
-    locale: 'es_DO',
+    locale: 'en_US',
     symbol: 'RD\$',
   );
 

@@ -66,3 +66,17 @@ class DeleteShoppingList {
   DeleteShoppingList(this._repository);
   Future<void> call(int listId) => _repository.deleteList(listId);
 }
+
+@lazySingleton
+class UpdateShoppingItem {
+  final ShoppingRepository _repository;
+  UpdateShoppingItem(this._repository);
+  Future<void> call(ShoppingItemEntity item) => _repository.updateItem(item);
+}
+
+@lazySingleton
+class DeleteShoppingItem {
+  final ShoppingRepository _repository;
+  DeleteShoppingItem(this._repository);
+  Future<void> call(int itemId) => _repository.deleteItem(itemId);
+}

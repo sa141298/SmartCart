@@ -15,7 +15,9 @@ import 'package:smartcart/shared/widgets/sc_text_field.dart';
 
 class AddItemBottomSheet extends StatefulWidget {
   final int listId;
-  const AddItemBottomSheet({super.key, required this.listId});
+  final ShoppingCubit shoppingCubit;
+  final ShoppingItemEntity? existingItem;
+  const AddItemBottomSheet({super.key, required this.listId, required this.shoppingCubit, this.existingItem});
 
   @override
   State<AddItemBottomSheet> createState() => _AddItemBottomSheetState();
@@ -35,6 +37,14 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
   @override
   void initState() {
     super.initState();
+    final existing = widget.existingItem;
+    if (existing != null) {
+      _nameController.text = existing.productName;
+      _priceController.text = existing.estimatedPrice.toStringAsFixed(2);
+      _qtyController.text = existing.quantityToBuy.toString();
+      _unitController.text = existing.unit;
+      _categoryName = existing.category;
+    }
     _loadProducts();
     _nameController.addListener(_onNameChanged);
     _priceController.addListener(_updateTotal);
@@ -100,21 +110,27 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
 
   void _updateTotal() => setState(() {});
 
-  Future<void> _add() async {
+  Future<void> _save() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
+    final existing = widget.existingItem;
     final item = ShoppingItemEntity(
+      id: existing?.id,
       listId: widget.listId,
-      productId: _selectedProduct?.id,
+      productId: existing?.productId ?? _selectedProduct?.id,
       productName: name,
       category: _categoryName,
       estimatedPrice: double.tryParse(_priceController.text) ?? 0,
       quantityToBuy: int.tryParse(_qtyController.text) ?? 1,
       unit: _unitController.text.trim().isEmpty ? 'unidad' : _unitController.text.trim(),
-      isPurchased: false,
-      isNeeded: true,
+      isPurchased: existing?.isPurchased ?? false,
+      isNeeded: existing?.isNeeded ?? true,
     );
-    await context.read<ShoppingCubit>().addItem(item);
+    if (existing != null) {
+      await widget.shoppingCubit.updateItem(item);
+    } else {
+      await widget.shoppingCubit.addItem(item);
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -132,7 +148,7 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Agregar item', style: Theme.of(context).textTheme.titleLarge),
+            Text(widget.existingItem != null ? 'Editar item' : 'Agregar item', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
 
             // --- Producto con sugerencias ---
@@ -157,13 +173,17 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
               ),
             ),
             if (_filteredProducts.isNotEmpty)
-              Container(
-                constraints: const BoxConstraints(maxHeight: 200),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: ListView.separated(
+              Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(10),
+                color: Theme.of(context).colorScheme.surface,
+                child: Container(
+                  constraints: const BoxConstraints(maxHeight: 200),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: _filteredProducts.length,
                   separatorBuilder: (_, __) => const Divider(height: 1),
@@ -186,11 +206,12 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
                   },
                 ),
               ),
+            ),
             const SizedBox(height: 12),
 
             // --- Precio, Cantidad, Total lado a lado ---
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   flex: 3,
@@ -214,17 +235,21 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                Padding(
-                  padding: const EdgeInsets.only(top: 20),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Total', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                      const SizedBox(height: 2),
+                      Text('Total', style: TextStyle(fontSize: 11, color: AppColors.primary.withValues(alpha: 0.7))),
                       Text(
                         CurrencyFormatter.format(_total),
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primary,
                         ),
@@ -255,7 +280,7 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
             ),
             const SizedBox(height: 16),
 
-            ScButton(label: 'Agregar', onPressed: _add),
+            ScButton(label: widget.existingItem != null ? 'Guardar cambios' : 'Agregar', onPressed: _save),
           ],
         ),
       ),

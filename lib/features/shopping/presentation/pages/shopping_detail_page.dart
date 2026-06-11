@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smartcart/core/di/injection.dart';
 import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/core/utils/currency_formatter.dart';
+import 'package:smartcart/features/products/domain/repositories/product_repository.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_state.dart';
@@ -22,10 +24,24 @@ class ShoppingDetailPage extends StatefulWidget {
 }
 
 class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
+  Map<int, String?> _productImages = {};
+
   @override
   void initState() {
     super.initState();
     context.read<ShoppingCubit>().loadDetail(widget.listId);
+    _loadProductImages();
+  }
+
+  Future<void> _loadProductImages() async {
+    try {
+      final products = await getIt<ProductRepository>().getAllProducts();
+      if (mounted) {
+        setState(() {
+          _productImages = {for (final p in products) if (p.id != null) p.id!: p.imagePath};
+        });
+      }
+    } catch (_) {}
   }
 
   void _confirmDelete() {
@@ -93,7 +109,10 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
             );
           }
           if (state is ShoppingDetailLoaded) {
-            return _DetailBody(list: state.list);
+            return _DetailBody(
+              list: state.list,
+              productImages: _productImages,
+            );
           }
           return const ScLoadingWidget();
         },
@@ -102,20 +121,55 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
   }
 
   void _showAddItem(BuildContext context) {
+    final cubit = context.read<ShoppingCubit>();
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (_) => AddItemBottomSheet(listId: widget.listId),
+      builder: (_) => AddItemBottomSheet(
+        listId: widget.listId,
+        shoppingCubit: cubit,
+      ),
     );
   }
 }
 
 class _DetailBody extends StatelessWidget {
   final ShoppingListEntity list;
-  const _DetailBody({required this.list});
+  final Map<int, String?> productImages;
+  const _DetailBody({required this.list, required this.productImages});
+
+  void _editItem(BuildContext context, ShoppingListEntity list, int index) {
+    final cubit = context.read<ShoppingCubit>();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => AddItemBottomSheet(
+        listId: list.id!,
+        shoppingCubit: cubit,
+        existingItem: list.items[index],
+      ),
+    );
+  }
+
+  void _deleteItem(BuildContext context, ShoppingListEntity list, int index) {
+    final item = list.items[index];
+    showDialog(
+      context: context,
+      builder: (_) => ScConfirmationDialog(
+        title: 'Eliminar item',
+        message: '¿Eliminar "${item.productName}" de la lista?',
+        confirmLabel: 'Eliminar',
+        confirmColor: AppColors.danger,
+        onConfirm: () => context.read<ShoppingCubit>().deleteItem(item.id!),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -126,12 +180,24 @@ class _DetailBody extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(list.name, style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(value: list.progress, color: AppColors.primary),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(list.name, style: Theme.of(context).textTheme.titleLarge),
+                  ),
+                  Text(
+                    CurrencyFormatter.format(list.estimatedTotal),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               Text(
-                '${list.purchasedCount}/${list.totalCount} items · Est: ${CurrencyFormatter.format(list.estimatedTotal)}',
+                '${list.items.length} artículos',
                 style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
             ],
@@ -145,10 +211,9 @@ class _DetailBody extends StatelessWidget {
                   itemCount: list.items.length,
                   itemBuilder: (context, i) => ShoppingItemTile(
                     item: list.items[i],
-                    onToggle: () => context.read<ShoppingCubit>().markPurchased(
-                          list.items[i].id!,
-                          realPrice: list.items[i].estimatedPrice,
-                        ),
+                    imagePath: productImages[list.items[i].productId],
+                    onEdit: () => _editItem(context, list, i),
+                    onDelete: () => _deleteItem(context, list, i),
                   ),
                 ),
         ),

@@ -58,8 +58,6 @@ class ShoppingListCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              LinearProgressIndicator(value: list.progress, color: AppColors.primary),
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -14,6 +14,7 @@ class CategoryRepositoryImpl implements CategoryRepository {
   final CategoryLocalDatasource _ds;
   CategoryRepositoryImpl(this._ds);
 
+
   @override
   Future<List<CategoryEntity>> getAll() async {
     try {

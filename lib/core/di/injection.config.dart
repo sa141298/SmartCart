@@ -166,6 +166,14 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i486.GetShoppingListById(gh<_i1057.ShoppingRepository>()));
     gh.lazySingleton<_i486.DeleteShoppingList>(
         () => _i486.DeleteShoppingList(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.UpdateShoppingItem>(
+        () => _i486.UpdateShoppingItem(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.DeleteShoppingItem>(
+        () => _i486.DeleteShoppingItem(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i897.BudgetRepository>(() => _i723.BudgetRepositoryImpl(
+          gh<_i209.BudgetLocalDatasource>(),
+          gh<_i1057.ShoppingRepository>(),
+        ));
     gh.factory<_i287.ShoppingCubit>(() => _i287.ShoppingCubit(
           gh<_i486.GetActiveLists>(),
           gh<_i486.GetShoppingListById>(),
@@ -176,11 +184,9 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i486.DuplicateList>(),
           gh<_i486.CompleteShoppingList>(),
           gh<_i486.DeleteShoppingList>(),
+          gh<_i486.UpdateShoppingItem>(),
+          gh<_i486.DeleteShoppingItem>(),
           gh<_i161.FreeVersionGuard>(),
-          gh<_i1057.ShoppingRepository>(),
-        ));
-    gh.lazySingleton<_i897.BudgetRepository>(() => _i723.BudgetRepositoryImpl(
-          gh<_i209.BudgetLocalDatasource>(),
           gh<_i1057.ShoppingRepository>(),
         ));
     gh.factory<_i152.ProductsCubit>(() => _i152.ProductsCubit(
