@@ -33,33 +33,48 @@ class ShoppingItemTile extends StatelessWidget {
       }
       return ProductCategory.fromString(catName).displayName;
     });
+    final catIcon = ProductCategory.fromString(catName).icon;
     final total = item.estimatedPrice * item.quantityToBuy;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: _ItemImage(imagePath: imagePath),
-        title: Text(item.productName),
-        subtitle: Text(
-          '${item.quantityToBuy} × ${item.unit} · ${CurrencyFormatter.format(item.estimatedPrice)} c/u · $catDisplayName',
-          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 12, top: 8, bottom: 8),
+        child: Row(
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  CurrencyFormatter.format(total),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.primary,
+            _ItemImage(imagePath: imagePath, fallbackIcon: catIcon),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(item.productName, style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${item.quantityToBuy} × ${item.unit} · ${CurrencyFormatter.format(item.estimatedPrice)} c/u',
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Text(
+                          CurrencyFormatter.format(total),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-
-              ],
+                  Text(catDisplayName, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ],
+              ),
             ),
             PopupMenuButton<String>(
               onSelected: (v) {
@@ -80,13 +95,14 @@ class ShoppingItemTile extends StatelessWidget {
 
 class _ItemImage extends StatelessWidget {
   final String? imagePath;
-  const _ItemImage({this.imagePath});
+  final IconData fallbackIcon;
+  const _ItemImage({this.imagePath, required this.fallbackIcon});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44,
-      height: 44,
+      width: 40,
+      height: 40,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(10),
@@ -95,7 +111,7 @@ class _ItemImage extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: imagePath != null && File(imagePath!).existsSync()
           ? Image.file(File(imagePath!), fit: BoxFit.cover)
-          : const Icon(Icons.shopping_basket_outlined, color: AppColors.primary, size: 22),
+          : Icon(fallbackIcon, color: AppColors.primary, size: 22),
     );
   }
 }

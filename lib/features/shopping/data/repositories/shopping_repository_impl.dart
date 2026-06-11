@@ -2,6 +2,8 @@ import 'package:injectable/injectable.dart';
 import 'package:smartcart/core/database/database.dart';
 import 'package:smartcart/core/error/exceptions.dart';
 import 'package:smartcart/features/shopping/data/datasources/shopping_local_datasource.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
 import 'package:smartcart/features/shopping/domain/repositories/shopping_repository.dart';
@@ -221,6 +223,75 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
     await updateList(
       list.copyWith(estimatedTotal: estimated, realTotal: real),
     );
+  }
+
+  @override
+  Future<void> savePurchaseHistory(
+    int listId,
+    String listName,
+    double totalAmount,
+    List<PurchaseHistoryItemEntity> items,
+  ) async {
+    try {
+      await _datasource.savePurchaseHistory(listId, listName, totalAmount, items);
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<PurchaseHistoryEntity>> getPurchaseHistory(int listId) async {
+    try {
+      final rows = await _datasource.getPurchaseHistoryByList(listId);
+      return _mapPurchaseHistory(rows);
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<List<PurchaseHistoryEntity>> getAllPurchaseHistory() async {
+    try {
+      final rows = await _datasource.getAllPurchaseHistory();
+      return _mapPurchaseHistory(rows);
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
+  }
+
+  Future<List<PurchaseHistoryEntity>> _mapPurchaseHistory(List<PurchaseHistoryData> rows) async {
+    final result = <PurchaseHistoryEntity>[];
+    for (final row in rows) {
+      final items = await _datasource.getPurchaseHistoryItems(row.id);
+      result.add(PurchaseHistoryEntity(
+        id: row.id,
+        listId: row.listId,
+        listName: row.listName,
+        totalAmount: row.totalAmount,
+        purchasedAt: row.purchasedAt,
+        items: items
+            .map((i) => PurchaseHistoryItemEntity(
+                  id: i.id,
+                  purchaseHistoryId: i.purchaseHistoryId,
+                  productName: i.productName,
+                  category: i.category,
+                  quantityBought: i.quantityBought,
+                  realPrice: i.realPrice,
+                  lineTotal: i.lineTotal,
+                ))
+            .toList(),
+      ));
+    }
+    return result;
+  }
+
+  @override
+  Future<void> deletePurchaseHistory(int historyId) async {
+    try {
+      await _datasource.deletePurchaseHistory(historyId);
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
   }
 }
 

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:smartcart/features/budget/domain/entities/budget_summary.dart';
 import 'package:smartcart/features/inventory/domain/entities/inventory_item.dart';
-import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history.dart';
 
 abstract class DashboardState extends Equatable {
   const DashboardState();
@@ -14,17 +14,17 @@ class DashboardLoading extends DashboardState {}
 
 class DashboardLoaded extends DashboardState {
   final BudgetSummary? activeBudget;
-  final List<ShoppingListEntity> recentLists;
+  final List<PurchaseHistoryEntity> recentPurchases;
   final List<InventoryItemEntity> restockAlerts;
 
   const DashboardLoaded({
     this.activeBudget,
-    required this.recentLists,
+    required this.recentPurchases,
     required this.restockAlerts,
   });
 
   @override
-  List<Object?> get props => [activeBudget, recentLists, restockAlerts];
+  List<Object?> get props => [activeBudget, recentPurchases, restockAlerts];
 }
 
 class DashboardError extends DashboardState {

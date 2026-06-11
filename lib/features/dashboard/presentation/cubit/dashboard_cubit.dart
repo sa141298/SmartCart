@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:smartcart/features/budget/domain/repositories/budget_repository.dart';
@@ -17,18 +18,22 @@ class DashboardCubit extends Cubit<DashboardState> {
   Future<void> load() async {
     emit(DashboardLoading());
     try {
-      final budgets = await _budgetRepo.getBudgets();
+      final budgets = await _budgetRepo
+          .getBudgets()
+          .timeout(const Duration(seconds: 10), onTimeout: () => []);
       final active = budgets.where((b) => b.status == 'active').toList();
       final budgetSummary = active.isNotEmpty
           ? await _budgetRepo.getBudgetSummary(active.first.id!)
           : null;
-      final lists = await _shoppingRepo.getActiveLists();
-      final restock = await _restock().first;
+      final purchases = await _shoppingRepo.getAllPurchaseHistory();
+      final restock = await _restock()
+          .first
+          .timeout(const Duration(seconds: 10), onTimeout: () => []);
 
       if (!isClosed) {
         emit(DashboardLoaded(
           activeBudget: budgetSummary,
-          recentLists: lists.take(3).toList(),
+          recentPurchases: purchases.take(5).toList(),
           restockAlerts: restock.take(5).toList(),
         ));
       }

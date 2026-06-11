@@ -16,8 +16,9 @@ import 'package:smartcart/shared/widgets/sc_text_field.dart';
 
 class ProductFormPage extends StatefulWidget {
   final int? productId;
+  final String? initialName;
 
-  const ProductFormPage({super.key, this.productId});
+  const ProductFormPage({super.key, this.productId, this.initialName});
 
   @override
   State<ProductFormPage> createState() => _ProductFormPageState();
@@ -46,6 +47,9 @@ class _ProductFormPageState extends State<ProductFormPage> {
     if (_isEditing) {
       _loadProduct();
     } else {
+      if (widget.initialName != null) {
+        _nameController.text = widget.initialName!;
+      }
       _isLoading = false;
     }
   }

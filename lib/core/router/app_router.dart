@@ -18,10 +18,15 @@ import 'package:smartcart/features/products/presentation/pages/product_form_page
 import 'package:smartcart/features/products/presentation/pages/products_page.dart';
 import 'package:smartcart/features/reports/presentation/cubit/reports_cubit.dart';
 import 'package:smartcart/features/reports/presentation/pages/reports_page.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.dart';
+import 'package:smartcart/features/shopping/presentation/pages/all_purchase_history_page.dart';
+import 'package:smartcart/features/shopping/presentation/pages/purchase_detail_page.dart';
+import 'package:smartcart/features/shopping/presentation/pages/purchase_history_page.dart';
 import 'package:smartcart/features/shopping/presentation/pages/shopping_detail_page.dart';
 import 'package:smartcart/features/shopping/presentation/pages/shopping_list_form_page.dart';
 import 'package:smartcart/features/shopping/presentation/pages/shopping_lists_page.dart';
+import 'package:smartcart/features/shopping/presentation/pages/shopping_mode_page.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -111,6 +116,32 @@ GoRouter createAppRouter() {
                           ),
                         ),
                       ),
+                      GoRoute(
+                        parentNavigatorKey: _rootNavigatorKey,
+                        path: 'compra',
+                        builder: (_, state) {
+                          final extra = state.extra as Map<String, dynamic>?;
+                          return BlocProvider.value(
+                            value: getIt<ShoppingCubit>(),
+                            child: ShoppingModePage(
+                              listId: int.parse(state.pathParameters['id']!),
+                              budgetId: extra?['budgetId'] as int?,
+                              budgetName: extra?['budgetName'] as String?,
+                              budgetTotalAmount: extra?['budgetTotal'] as double?,
+                            ),
+                          );
+                        },
+                      ),
+                      GoRoute(
+                        parentNavigatorKey: _rootNavigatorKey,
+                        path: 'history',
+                        builder: (_, state) => BlocProvider.value(
+                          value: getIt<ShoppingCubit>(),
+                          child: PurchaseHistoryPage(
+                            listId: int.parse(state.pathParameters['id']!),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -183,6 +214,28 @@ GoRouter createAppRouter() {
             builder: (_, state) => CategoryFormPage(
               categoryId: int.parse(state.pathParameters['id']!),
             ),
+          ),
+        ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: '/purchases',
+        builder: (_, __) => BlocProvider.value(
+          value: getIt<ShoppingCubit>(),
+          child: const AllPurchaseHistoryPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: ':purchaseId',
+            builder: (_, state) {
+              final extra = state.extra as PurchaseHistoryEntity?;
+              if (extra != null) {
+                return PurchaseDetailPage(purchase: extra);
+              }
+              return const Scaffold(
+                body: Center(child: Text('Error: compra no encontrada')),
+              );
+            },
           ),
         ],
       ),

@@ -94,6 +94,26 @@ class Categories extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
+// --- TABLA: purchase_history ---
+class PurchaseHistory extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get listId => integer().references(ShoppingLists, #id)();
+  TextColumn get listName => text().withLength(min: 1, max: 80)();
+  RealColumn get totalAmount => real()();
+  DateTimeColumn get purchasedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+// --- TABLA: purchase_history_items ---
+class PurchaseHistoryItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get purchaseHistoryId => integer().references(PurchaseHistory, #id)();
+  TextColumn get productName => text()();
+  TextColumn get category => text()();
+  IntColumn get quantityBought => integer()();
+  RealColumn get realPrice => real()();
+  RealColumn get lineTotal => real()();
+}
+
 @DriftDatabase(
   tables: [
     Products,
@@ -103,13 +123,15 @@ class Categories extends Table {
     ShoppingItems,
     PriceHistory,
     Categories,
+    PurchaseHistory,
+    PurchaseHistoryItems,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -117,6 +139,10 @@ class AppDatabase extends _$AppDatabase {
         onUpgrade: (m, from, to) async {
           if (from < 2) {
             await m.createTable(categories);
+          }
+          if (from < 3) {
+            await m.createTable(purchaseHistory);
+            await m.createTable(purchaseHistoryItems);
           }
         },
       );

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:injectable/injectable.dart';
 import 'package:smartcart/core/error/exceptions.dart';
 import 'package:smartcart/features/budget/data/datasources/budget_local_datasource.dart';
@@ -16,7 +17,10 @@ class BudgetRepositoryImpl implements BudgetRepository {
   @override
   Future<List<BudgetEntity>> getBudgets() async {
     try {
-      final rows = await _ds.watchBudgets().first;
+      final rows = await _ds.watchBudgets().first.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => [],
+      );
       return rows.map((r) => r.toEntity()).toList();
     } catch (e) {
       throw DatabaseException(message: e.toString());

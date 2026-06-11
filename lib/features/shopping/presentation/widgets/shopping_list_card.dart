@@ -49,10 +49,12 @@ class ShoppingListCard extends StatelessWidget {
                   PopupMenuButton<String>(
                     onSelected: (v) {
                       if (v == 'edit') context.push('/shopping/${list.id}/edit');
+                      if (v == 'compra') context.push('/shopping/${list.id}/compra');
                       if (v == 'delete') _confirmDelete(context);
                     },
                     itemBuilder: (_) => [
                       const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Editar'), dense: true, contentPadding: EdgeInsets.zero)),
+                      const PopupMenuItem(value: 'compra', child: ListTile(leading: Icon(Icons.shopping_cart_outlined, color: AppColors.primary), title: Text('Modo compra', style: TextStyle(color: AppColors.primary)), dense: true, contentPadding: EdgeInsets.zero)),
                       const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.danger), title: Text('Eliminar', style: TextStyle(color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
                     ],
                   ),

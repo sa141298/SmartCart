@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:smartcart/core/domain/free_version_guard.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
 import 'package:smartcart/features/shopping/domain/repositories/shopping_repository.dart';
@@ -22,6 +24,10 @@ class ShoppingCubit extends Cubit<ShoppingState> {
   final DeleteShoppingList _deleteList;
   final UpdateShoppingItem _updateItem;
   final DeleteShoppingItem _deleteItem;
+  final SavePurchaseHistory _savePurchaseHistory;
+  final GetPurchaseHistory _getPurchaseHistory;
+  final GetAllPurchaseHistory _getAllPurchaseHistory;
+  final DeletePurchaseHistory _deletePurchaseHistory;
   final FreeVersionGuard _guard;
   final ShoppingRepository _repository;
 
@@ -40,6 +46,10 @@ class ShoppingCubit extends Cubit<ShoppingState> {
     this._deleteList,
     this._updateItem,
     this._deleteItem,
+    this._savePurchaseHistory,
+    this._getPurchaseHistory,
+    this._getAllPurchaseHistory,
+    this._deletePurchaseHistory,
     this._guard,
     this._repository,
   ) : super(ShoppingLoading());
@@ -62,7 +72,13 @@ class ShoppingCubit extends Cubit<ShoppingState> {
     _detailSub?.cancel();
     _detailSub = _getListById(listId).listen(
       (list) {
-        if (!isClosed && list != null) emit(ShoppingDetailLoaded(list));
+        if (!isClosed) {
+          if (list != null) {
+            emit(ShoppingDetailLoaded(list));
+          } else {
+            emit(const ShoppingError('Lista no encontrada'));
+          }
+        }
       },
       onError: (Object e) {
         if (!isClosed) emit(ShoppingError(e.toString()));
@@ -107,9 +123,9 @@ class ShoppingCubit extends Cubit<ShoppingState> {
     }
   }
 
-  Future<void> markPurchased(int itemId, {double? realPrice}) async {
+  Future<void> markPurchased(int itemId, {double? realPrice, int? quantityBought}) async {
     try {
-      await _markPurchased(itemId, realPrice: realPrice);
+      await _markPurchased(itemId, realPrice: realPrice, quantityBought: quantityBought);
     } catch (e) {
       if (!isClosed) emit(ShoppingError(e.toString()));
     }
@@ -150,6 +166,81 @@ class ShoppingCubit extends Cubit<ShoppingState> {
   Future<void> deleteItem(int itemId) async {
     try {
       await _deleteItem(itemId);
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+    }
+  }
+
+  Future<void> savePurchaseHistory(int listId, String listName, double totalAmount, List<PurchaseHistoryItemEntity> items) async {
+    try {
+      await _savePurchaseHistory(listId, listName, totalAmount, items);
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+    }
+  }
+
+  Future<List<PurchaseHistoryEntity>> getPurchaseHistory(int listId) async {
+    try {
+      return await _getPurchaseHistory(listId);
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+      return [];
+    }
+  }
+
+  Future<List<PurchaseHistoryEntity>> getAllPurchaseHistory() async {
+    try {
+      return await _getAllPurchaseHistory();
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+      return [];
+    }
+  }
+
+  Future<void> deletePurchaseHistory(int historyId) async {
+    try {
+      await _deletePurchaseHistory(historyId);
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+    }
+  }
+
+  Future<void> upsertListItem({
+    required int listId,
+    required int? productId,
+    required String productName,
+    required String category,
+    required double estimatedPrice,
+    required String unit,
+    required int quantity,
+  }) async {
+    try {
+      final state = this.state;
+      if (state is! ShoppingDetailLoaded) return;
+
+      final existing = state.list.items.cast<ShoppingItemEntity?>().firstWhere(
+        (item) => item!.productId != null && item.productId == productId,
+        orElse: () => null,
+      );
+
+      if (quantity <= 0 && existing != null) {
+        await _deleteItem(existing.id!);
+      } else if (existing != null) {
+        await _updateItem(existing.copyWith(quantityToBuy: quantity));
+      } else if (quantity > 0 && productId != null) {
+        final item = ShoppingItemEntity(
+          listId: listId,
+          productId: productId,
+          productName: productName,
+          category: category,
+          estimatedPrice: estimatedPrice,
+          quantityToBuy: quantity,
+          unit: unit,
+          isPurchased: false,
+          isNeeded: true,
+        );
+        await _addItem(item);
+      }
     } catch (e) {
       if (!isClosed) emit(ShoppingError(e.toString()));
     }

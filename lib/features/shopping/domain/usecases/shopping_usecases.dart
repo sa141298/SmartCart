@@ -1,4 +1,6 @@
 import 'package:injectable/injectable.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart';
 import 'package:smartcart/features/shopping/domain/repositories/shopping_repository.dart';
@@ -79,4 +81,36 @@ class DeleteShoppingItem {
   final ShoppingRepository _repository;
   DeleteShoppingItem(this._repository);
   Future<void> call(int itemId) => _repository.deleteItem(itemId);
+}
+
+@lazySingleton
+class SavePurchaseHistory {
+  final ShoppingRepository _repository;
+  SavePurchaseHistory(this._repository);
+  Future<void> call(int listId, String listName, double totalAmount, List<PurchaseHistoryItemEntity> items) =>
+      _repository.savePurchaseHistory(listId, listName, totalAmount, items);
+}
+
+@lazySingleton
+class GetPurchaseHistory {
+  final ShoppingRepository _repository;
+  GetPurchaseHistory(this._repository);
+  Future<List<PurchaseHistoryEntity>> call(int listId) =>
+      _repository.getPurchaseHistory(listId);
+}
+
+@lazySingleton
+class GetAllPurchaseHistory {
+  final ShoppingRepository _repository;
+  GetAllPurchaseHistory(this._repository);
+  Future<List<PurchaseHistoryEntity>> call() =>
+      _repository.getAllPurchaseHistory();
+}
+
+@lazySingleton
+class DeletePurchaseHistory {
+  final ShoppingRepository _repository;
+  DeletePurchaseHistory(this._repository);
+  Future<void> call(int historyId) =>
+      _repository.deletePurchaseHistory(historyId);
 }

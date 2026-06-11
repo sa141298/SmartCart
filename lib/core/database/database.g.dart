@@ -3060,6 +3060,716 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }
 }
 
+class $PurchaseHistoryTable extends PurchaseHistory
+    with TableInfo<$PurchaseHistoryTable, PurchaseHistoryData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PurchaseHistoryTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  @override
+  late final GeneratedColumn<int> listId = GeneratedColumn<int>(
+      'list_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES shopping_lists (id)'));
+  static const VerificationMeta _listNameMeta =
+      const VerificationMeta('listName');
+  @override
+  late final GeneratedColumn<String> listName = GeneratedColumn<String>(
+      'list_name', aliasedName, false,
+      additionalChecks:
+          GeneratedColumn.checkTextLength(minTextLength: 1, maxTextLength: 80),
+      type: DriftSqlType.string,
+      requiredDuringInsert: true);
+  static const VerificationMeta _totalAmountMeta =
+      const VerificationMeta('totalAmount');
+  @override
+  late final GeneratedColumn<double> totalAmount = GeneratedColumn<double>(
+      'total_amount', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _purchasedAtMeta =
+      const VerificationMeta('purchasedAt');
+  @override
+  late final GeneratedColumn<DateTime> purchasedAt = GeneratedColumn<DateTime>(
+      'purchased_at', aliasedName, false,
+      type: DriftSqlType.dateTime,
+      requiredDuringInsert: false,
+      defaultValue: currentDateAndTime);
+  @override
+  List<GeneratedColumn> get $columns =>
+      [id, listId, listName, totalAmount, purchasedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'purchase_history';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<PurchaseHistoryData> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('list_id')) {
+      context.handle(_listIdMeta,
+          listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta));
+    } else if (isInserting) {
+      context.missing(_listIdMeta);
+    }
+    if (data.containsKey('list_name')) {
+      context.handle(_listNameMeta,
+          listName.isAcceptableOrUnknown(data['list_name']!, _listNameMeta));
+    } else if (isInserting) {
+      context.missing(_listNameMeta);
+    }
+    if (data.containsKey('total_amount')) {
+      context.handle(
+          _totalAmountMeta,
+          totalAmount.isAcceptableOrUnknown(
+              data['total_amount']!, _totalAmountMeta));
+    } else if (isInserting) {
+      context.missing(_totalAmountMeta);
+    }
+    if (data.containsKey('purchased_at')) {
+      context.handle(
+          _purchasedAtMeta,
+          purchasedAt.isAcceptableOrUnknown(
+              data['purchased_at']!, _purchasedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PurchaseHistoryData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PurchaseHistoryData(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      listId: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}list_id'])!,
+      listName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}list_name'])!,
+      totalAmount: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}total_amount'])!,
+      purchasedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.dateTime, data['${effectivePrefix}purchased_at'])!,
+    );
+  }
+
+  @override
+  $PurchaseHistoryTable createAlias(String alias) {
+    return $PurchaseHistoryTable(attachedDatabase, alias);
+  }
+}
+
+class PurchaseHistoryData extends DataClass
+    implements Insertable<PurchaseHistoryData> {
+  final int id;
+  final int listId;
+  final String listName;
+  final double totalAmount;
+  final DateTime purchasedAt;
+  const PurchaseHistoryData(
+      {required this.id,
+      required this.listId,
+      required this.listName,
+      required this.totalAmount,
+      required this.purchasedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['list_id'] = Variable<int>(listId);
+    map['list_name'] = Variable<String>(listName);
+    map['total_amount'] = Variable<double>(totalAmount);
+    map['purchased_at'] = Variable<DateTime>(purchasedAt);
+    return map;
+  }
+
+  PurchaseHistoryCompanion toCompanion(bool nullToAbsent) {
+    return PurchaseHistoryCompanion(
+      id: Value(id),
+      listId: Value(listId),
+      listName: Value(listName),
+      totalAmount: Value(totalAmount),
+      purchasedAt: Value(purchasedAt),
+    );
+  }
+
+  factory PurchaseHistoryData.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PurchaseHistoryData(
+      id: serializer.fromJson<int>(json['id']),
+      listId: serializer.fromJson<int>(json['listId']),
+      listName: serializer.fromJson<String>(json['listName']),
+      totalAmount: serializer.fromJson<double>(json['totalAmount']),
+      purchasedAt: serializer.fromJson<DateTime>(json['purchasedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'listId': serializer.toJson<int>(listId),
+      'listName': serializer.toJson<String>(listName),
+      'totalAmount': serializer.toJson<double>(totalAmount),
+      'purchasedAt': serializer.toJson<DateTime>(purchasedAt),
+    };
+  }
+
+  PurchaseHistoryData copyWith(
+          {int? id,
+          int? listId,
+          String? listName,
+          double? totalAmount,
+          DateTime? purchasedAt}) =>
+      PurchaseHistoryData(
+        id: id ?? this.id,
+        listId: listId ?? this.listId,
+        listName: listName ?? this.listName,
+        totalAmount: totalAmount ?? this.totalAmount,
+        purchasedAt: purchasedAt ?? this.purchasedAt,
+      );
+  PurchaseHistoryData copyWithCompanion(PurchaseHistoryCompanion data) {
+    return PurchaseHistoryData(
+      id: data.id.present ? data.id.value : this.id,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      listName: data.listName.present ? data.listName.value : this.listName,
+      totalAmount:
+          data.totalAmount.present ? data.totalAmount.value : this.totalAmount,
+      purchasedAt:
+          data.purchasedAt.present ? data.purchasedAt.value : this.purchasedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseHistoryData(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('listName: $listName, ')
+          ..write('totalAmount: $totalAmount, ')
+          ..write('purchasedAt: $purchasedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, listId, listName, totalAmount, purchasedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PurchaseHistoryData &&
+          other.id == this.id &&
+          other.listId == this.listId &&
+          other.listName == this.listName &&
+          other.totalAmount == this.totalAmount &&
+          other.purchasedAt == this.purchasedAt);
+}
+
+class PurchaseHistoryCompanion extends UpdateCompanion<PurchaseHistoryData> {
+  final Value<int> id;
+  final Value<int> listId;
+  final Value<String> listName;
+  final Value<double> totalAmount;
+  final Value<DateTime> purchasedAt;
+  const PurchaseHistoryCompanion({
+    this.id = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.listName = const Value.absent(),
+    this.totalAmount = const Value.absent(),
+    this.purchasedAt = const Value.absent(),
+  });
+  PurchaseHistoryCompanion.insert({
+    this.id = const Value.absent(),
+    required int listId,
+    required String listName,
+    required double totalAmount,
+    this.purchasedAt = const Value.absent(),
+  })  : listId = Value(listId),
+        listName = Value(listName),
+        totalAmount = Value(totalAmount);
+  static Insertable<PurchaseHistoryData> custom({
+    Expression<int>? id,
+    Expression<int>? listId,
+    Expression<String>? listName,
+    Expression<double>? totalAmount,
+    Expression<DateTime>? purchasedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (listId != null) 'list_id': listId,
+      if (listName != null) 'list_name': listName,
+      if (totalAmount != null) 'total_amount': totalAmount,
+      if (purchasedAt != null) 'purchased_at': purchasedAt,
+    });
+  }
+
+  PurchaseHistoryCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? listId,
+      Value<String>? listName,
+      Value<double>? totalAmount,
+      Value<DateTime>? purchasedAt}) {
+    return PurchaseHistoryCompanion(
+      id: id ?? this.id,
+      listId: listId ?? this.listId,
+      listName: listName ?? this.listName,
+      totalAmount: totalAmount ?? this.totalAmount,
+      purchasedAt: purchasedAt ?? this.purchasedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<int>(listId.value);
+    }
+    if (listName.present) {
+      map['list_name'] = Variable<String>(listName.value);
+    }
+    if (totalAmount.present) {
+      map['total_amount'] = Variable<double>(totalAmount.value);
+    }
+    if (purchasedAt.present) {
+      map['purchased_at'] = Variable<DateTime>(purchasedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseHistoryCompanion(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('listName: $listName, ')
+          ..write('totalAmount: $totalAmount, ')
+          ..write('purchasedAt: $purchasedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PurchaseHistoryItemsTable extends PurchaseHistoryItems
+    with TableInfo<$PurchaseHistoryItemsTable, PurchaseHistoryItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PurchaseHistoryItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+      'id', aliasedName, false,
+      hasAutoIncrement: true,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'));
+  static const VerificationMeta _purchaseHistoryIdMeta =
+      const VerificationMeta('purchaseHistoryId');
+  @override
+  late final GeneratedColumn<int> purchaseHistoryId = GeneratedColumn<int>(
+      'purchase_history_id', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES purchase_history (id)'));
+  static const VerificationMeta _productNameMeta =
+      const VerificationMeta('productName');
+  @override
+  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
+      'product_name', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _categoryMeta =
+      const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+      'category', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _quantityBoughtMeta =
+      const VerificationMeta('quantityBought');
+  @override
+  late final GeneratedColumn<int> quantityBought = GeneratedColumn<int>(
+      'quantity_bought', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _realPriceMeta =
+      const VerificationMeta('realPrice');
+  @override
+  late final GeneratedColumn<double> realPrice = GeneratedColumn<double>(
+      'real_price', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  static const VerificationMeta _lineTotalMeta =
+      const VerificationMeta('lineTotal');
+  @override
+  late final GeneratedColumn<double> lineTotal = GeneratedColumn<double>(
+      'line_total', aliasedName, false,
+      type: DriftSqlType.double, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        id,
+        purchaseHistoryId,
+        productName,
+        category,
+        quantityBought,
+        realPrice,
+        lineTotal
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'purchase_history_items';
+  @override
+  VerificationContext validateIntegrity(
+      Insertable<PurchaseHistoryItem> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('purchase_history_id')) {
+      context.handle(
+          _purchaseHistoryIdMeta,
+          purchaseHistoryId.isAcceptableOrUnknown(
+              data['purchase_history_id']!, _purchaseHistoryIdMeta));
+    } else if (isInserting) {
+      context.missing(_purchaseHistoryIdMeta);
+    }
+    if (data.containsKey('product_name')) {
+      context.handle(
+          _productNameMeta,
+          productName.isAcceptableOrUnknown(
+              data['product_name']!, _productNameMeta));
+    } else if (isInserting) {
+      context.missing(_productNameMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(_categoryMeta,
+          category.isAcceptableOrUnknown(data['category']!, _categoryMeta));
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('quantity_bought')) {
+      context.handle(
+          _quantityBoughtMeta,
+          quantityBought.isAcceptableOrUnknown(
+              data['quantity_bought']!, _quantityBoughtMeta));
+    } else if (isInserting) {
+      context.missing(_quantityBoughtMeta);
+    }
+    if (data.containsKey('real_price')) {
+      context.handle(_realPriceMeta,
+          realPrice.isAcceptableOrUnknown(data['real_price']!, _realPriceMeta));
+    } else if (isInserting) {
+      context.missing(_realPriceMeta);
+    }
+    if (data.containsKey('line_total')) {
+      context.handle(_lineTotalMeta,
+          lineTotal.isAcceptableOrUnknown(data['line_total']!, _lineTotalMeta));
+    } else if (isInserting) {
+      context.missing(_lineTotalMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PurchaseHistoryItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PurchaseHistoryItem(
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      purchaseHistoryId: attachedDatabase.typeMapping.read(
+          DriftSqlType.int, data['${effectivePrefix}purchase_history_id'])!,
+      productName: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}product_name'])!,
+      category: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}category'])!,
+      quantityBought: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}quantity_bought'])!,
+      realPrice: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}real_price'])!,
+      lineTotal: attachedDatabase.typeMapping
+          .read(DriftSqlType.double, data['${effectivePrefix}line_total'])!,
+    );
+  }
+
+  @override
+  $PurchaseHistoryItemsTable createAlias(String alias) {
+    return $PurchaseHistoryItemsTable(attachedDatabase, alias);
+  }
+}
+
+class PurchaseHistoryItem extends DataClass
+    implements Insertable<PurchaseHistoryItem> {
+  final int id;
+  final int purchaseHistoryId;
+  final String productName;
+  final String category;
+  final int quantityBought;
+  final double realPrice;
+  final double lineTotal;
+  const PurchaseHistoryItem(
+      {required this.id,
+      required this.purchaseHistoryId,
+      required this.productName,
+      required this.category,
+      required this.quantityBought,
+      required this.realPrice,
+      required this.lineTotal});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['purchase_history_id'] = Variable<int>(purchaseHistoryId);
+    map['product_name'] = Variable<String>(productName);
+    map['category'] = Variable<String>(category);
+    map['quantity_bought'] = Variable<int>(quantityBought);
+    map['real_price'] = Variable<double>(realPrice);
+    map['line_total'] = Variable<double>(lineTotal);
+    return map;
+  }
+
+  PurchaseHistoryItemsCompanion toCompanion(bool nullToAbsent) {
+    return PurchaseHistoryItemsCompanion(
+      id: Value(id),
+      purchaseHistoryId: Value(purchaseHistoryId),
+      productName: Value(productName),
+      category: Value(category),
+      quantityBought: Value(quantityBought),
+      realPrice: Value(realPrice),
+      lineTotal: Value(lineTotal),
+    );
+  }
+
+  factory PurchaseHistoryItem.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PurchaseHistoryItem(
+      id: serializer.fromJson<int>(json['id']),
+      purchaseHistoryId: serializer.fromJson<int>(json['purchaseHistoryId']),
+      productName: serializer.fromJson<String>(json['productName']),
+      category: serializer.fromJson<String>(json['category']),
+      quantityBought: serializer.fromJson<int>(json['quantityBought']),
+      realPrice: serializer.fromJson<double>(json['realPrice']),
+      lineTotal: serializer.fromJson<double>(json['lineTotal']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'purchaseHistoryId': serializer.toJson<int>(purchaseHistoryId),
+      'productName': serializer.toJson<String>(productName),
+      'category': serializer.toJson<String>(category),
+      'quantityBought': serializer.toJson<int>(quantityBought),
+      'realPrice': serializer.toJson<double>(realPrice),
+      'lineTotal': serializer.toJson<double>(lineTotal),
+    };
+  }
+
+  PurchaseHistoryItem copyWith(
+          {int? id,
+          int? purchaseHistoryId,
+          String? productName,
+          String? category,
+          int? quantityBought,
+          double? realPrice,
+          double? lineTotal}) =>
+      PurchaseHistoryItem(
+        id: id ?? this.id,
+        purchaseHistoryId: purchaseHistoryId ?? this.purchaseHistoryId,
+        productName: productName ?? this.productName,
+        category: category ?? this.category,
+        quantityBought: quantityBought ?? this.quantityBought,
+        realPrice: realPrice ?? this.realPrice,
+        lineTotal: lineTotal ?? this.lineTotal,
+      );
+  PurchaseHistoryItem copyWithCompanion(PurchaseHistoryItemsCompanion data) {
+    return PurchaseHistoryItem(
+      id: data.id.present ? data.id.value : this.id,
+      purchaseHistoryId: data.purchaseHistoryId.present
+          ? data.purchaseHistoryId.value
+          : this.purchaseHistoryId,
+      productName:
+          data.productName.present ? data.productName.value : this.productName,
+      category: data.category.present ? data.category.value : this.category,
+      quantityBought: data.quantityBought.present
+          ? data.quantityBought.value
+          : this.quantityBought,
+      realPrice: data.realPrice.present ? data.realPrice.value : this.realPrice,
+      lineTotal: data.lineTotal.present ? data.lineTotal.value : this.lineTotal,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseHistoryItem(')
+          ..write('id: $id, ')
+          ..write('purchaseHistoryId: $purchaseHistoryId, ')
+          ..write('productName: $productName, ')
+          ..write('category: $category, ')
+          ..write('quantityBought: $quantityBought, ')
+          ..write('realPrice: $realPrice, ')
+          ..write('lineTotal: $lineTotal')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, purchaseHistoryId, productName, category,
+      quantityBought, realPrice, lineTotal);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PurchaseHistoryItem &&
+          other.id == this.id &&
+          other.purchaseHistoryId == this.purchaseHistoryId &&
+          other.productName == this.productName &&
+          other.category == this.category &&
+          other.quantityBought == this.quantityBought &&
+          other.realPrice == this.realPrice &&
+          other.lineTotal == this.lineTotal);
+}
+
+class PurchaseHistoryItemsCompanion
+    extends UpdateCompanion<PurchaseHistoryItem> {
+  final Value<int> id;
+  final Value<int> purchaseHistoryId;
+  final Value<String> productName;
+  final Value<String> category;
+  final Value<int> quantityBought;
+  final Value<double> realPrice;
+  final Value<double> lineTotal;
+  const PurchaseHistoryItemsCompanion({
+    this.id = const Value.absent(),
+    this.purchaseHistoryId = const Value.absent(),
+    this.productName = const Value.absent(),
+    this.category = const Value.absent(),
+    this.quantityBought = const Value.absent(),
+    this.realPrice = const Value.absent(),
+    this.lineTotal = const Value.absent(),
+  });
+  PurchaseHistoryItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int purchaseHistoryId,
+    required String productName,
+    required String category,
+    required int quantityBought,
+    required double realPrice,
+    required double lineTotal,
+  })  : purchaseHistoryId = Value(purchaseHistoryId),
+        productName = Value(productName),
+        category = Value(category),
+        quantityBought = Value(quantityBought),
+        realPrice = Value(realPrice),
+        lineTotal = Value(lineTotal);
+  static Insertable<PurchaseHistoryItem> custom({
+    Expression<int>? id,
+    Expression<int>? purchaseHistoryId,
+    Expression<String>? productName,
+    Expression<String>? category,
+    Expression<int>? quantityBought,
+    Expression<double>? realPrice,
+    Expression<double>? lineTotal,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (purchaseHistoryId != null) 'purchase_history_id': purchaseHistoryId,
+      if (productName != null) 'product_name': productName,
+      if (category != null) 'category': category,
+      if (quantityBought != null) 'quantity_bought': quantityBought,
+      if (realPrice != null) 'real_price': realPrice,
+      if (lineTotal != null) 'line_total': lineTotal,
+    });
+  }
+
+  PurchaseHistoryItemsCompanion copyWith(
+      {Value<int>? id,
+      Value<int>? purchaseHistoryId,
+      Value<String>? productName,
+      Value<String>? category,
+      Value<int>? quantityBought,
+      Value<double>? realPrice,
+      Value<double>? lineTotal}) {
+    return PurchaseHistoryItemsCompanion(
+      id: id ?? this.id,
+      purchaseHistoryId: purchaseHistoryId ?? this.purchaseHistoryId,
+      productName: productName ?? this.productName,
+      category: category ?? this.category,
+      quantityBought: quantityBought ?? this.quantityBought,
+      realPrice: realPrice ?? this.realPrice,
+      lineTotal: lineTotal ?? this.lineTotal,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (purchaseHistoryId.present) {
+      map['purchase_history_id'] = Variable<int>(purchaseHistoryId.value);
+    }
+    if (productName.present) {
+      map['product_name'] = Variable<String>(productName.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (quantityBought.present) {
+      map['quantity_bought'] = Variable<int>(quantityBought.value);
+    }
+    if (realPrice.present) {
+      map['real_price'] = Variable<double>(realPrice.value);
+    }
+    if (lineTotal.present) {
+      map['line_total'] = Variable<double>(lineTotal.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchaseHistoryItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('purchaseHistoryId: $purchaseHistoryId, ')
+          ..write('productName: $productName, ')
+          ..write('category: $category, ')
+          ..write('quantityBought: $quantityBought, ')
+          ..write('realPrice: $realPrice, ')
+          ..write('lineTotal: $lineTotal')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3070,6 +3780,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ShoppingItemsTable shoppingItems = $ShoppingItemsTable(this);
   late final $PriceHistoryTable priceHistory = $PriceHistoryTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
+  late final $PurchaseHistoryTable purchaseHistory =
+      $PurchaseHistoryTable(this);
+  late final $PurchaseHistoryItemsTable purchaseHistoryItems =
+      $PurchaseHistoryItemsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3081,7 +3795,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         shoppingLists,
         shoppingItems,
         priceHistory,
-        categories
+        categories,
+        purchaseHistory,
+        purchaseHistoryItems
       ];
 }
 
@@ -4193,6 +4909,23 @@ final class $$ShoppingListsTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$PurchaseHistoryTable, List<PurchaseHistoryData>>
+      _purchaseHistoryRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.purchaseHistory,
+              aliasName: $_aliasNameGenerator(
+                  db.shoppingLists.id, db.purchaseHistory.listId));
+
+  $$PurchaseHistoryTableProcessedTableManager get purchaseHistoryRefs {
+    final manager =
+        $$PurchaseHistoryTableTableManager($_db, $_db.purchaseHistory)
+            .filter((f) => f.listId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_purchaseHistoryRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$ShoppingListsTableFilterComposer
@@ -4265,6 +4998,27 @@ class $$ShoppingListsTableFilterComposer
             $$ShoppingItemsTableFilterComposer(
               $db: $db,
               $table: $db.shoppingItems,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+
+  Expression<bool> purchaseHistoryRefs(
+      Expression<bool> Function($$PurchaseHistoryTableFilterComposer f) f) {
+    final $$PurchaseHistoryTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.purchaseHistory,
+        getReferencedColumn: (t) => t.listId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryTableFilterComposer(
+              $db: $db,
+              $table: $db.purchaseHistory,
               $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
               joinBuilder: joinBuilder,
               $removeJoinBuilderFromRootComposer:
@@ -4408,6 +5162,27 @@ class $$ShoppingListsTableAnnotationComposer
             ));
     return f(composer);
   }
+
+  Expression<T> purchaseHistoryRefs<T extends Object>(
+      Expression<T> Function($$PurchaseHistoryTableAnnotationComposer a) f) {
+    final $$PurchaseHistoryTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.purchaseHistory,
+        getReferencedColumn: (t) => t.listId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryTableAnnotationComposer(
+              $db: $db,
+              $table: $db.purchaseHistory,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
 }
 
 class $$ShoppingListsTableTableManager extends RootTableManager<
@@ -4421,7 +5196,8 @@ class $$ShoppingListsTableTableManager extends RootTableManager<
     $$ShoppingListsTableUpdateCompanionBuilder,
     (ShoppingList, $$ShoppingListsTableReferences),
     ShoppingList,
-    PrefetchHooks Function({bool budgetId, bool shoppingItemsRefs})> {
+    PrefetchHooks Function(
+        {bool budgetId, bool shoppingItemsRefs, bool purchaseHistoryRefs})> {
   $$ShoppingListsTableTableManager(_$AppDatabase db, $ShoppingListsTable table)
       : super(TableManagerState(
           db: db,
@@ -4487,11 +5263,14 @@ class $$ShoppingListsTableTableManager extends RootTableManager<
                   ))
               .toList(),
           prefetchHooksCallback: (
-              {budgetId = false, shoppingItemsRefs = false}) {
+              {budgetId = false,
+              shoppingItemsRefs = false,
+              purchaseHistoryRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
-                if (shoppingItemsRefs) db.shoppingItems
+                if (shoppingItemsRefs) db.shoppingItems,
+                if (purchaseHistoryRefs) db.purchaseHistory
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -4533,6 +5312,19 @@ class $$ShoppingListsTableTableManager extends RootTableManager<
                         referencedItemsForCurrentItem: (item,
                                 referencedItems) =>
                             referencedItems.where((e) => e.listId == item.id),
+                        typedResults: items),
+                  if (purchaseHistoryRefs)
+                    await $_getPrefetchedData<ShoppingList, $ShoppingListsTable,
+                            PurchaseHistoryData>(
+                        currentTable: table,
+                        referencedTable: $$ShoppingListsTableReferences
+                            ._purchaseHistoryRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$ShoppingListsTableReferences(db, table, p0)
+                                .purchaseHistoryRefs,
+                        referencedItemsForCurrentItem: (item,
+                                referencedItems) =>
+                            referencedItems.where((e) => e.listId == item.id),
                         typedResults: items)
                 ];
               },
@@ -4552,7 +5344,8 @@ typedef $$ShoppingListsTableProcessedTableManager = ProcessedTableManager<
     $$ShoppingListsTableUpdateCompanionBuilder,
     (ShoppingList, $$ShoppingListsTableReferences),
     ShoppingList,
-    PrefetchHooks Function({bool budgetId, bool shoppingItemsRefs})>;
+    PrefetchHooks Function(
+        {bool budgetId, bool shoppingItemsRefs, bool purchaseHistoryRefs})>;
 typedef $$ShoppingItemsTableCreateCompanionBuilder = ShoppingItemsCompanion
     Function({
   Value<int> id,
@@ -5467,6 +6260,667 @@ typedef $$CategoriesTableProcessedTableManager = ProcessedTableManager<
     (Category, BaseReferences<_$AppDatabase, $CategoriesTable, Category>),
     Category,
     PrefetchHooks Function()>;
+typedef $$PurchaseHistoryTableCreateCompanionBuilder = PurchaseHistoryCompanion
+    Function({
+  Value<int> id,
+  required int listId,
+  required String listName,
+  required double totalAmount,
+  Value<DateTime> purchasedAt,
+});
+typedef $$PurchaseHistoryTableUpdateCompanionBuilder = PurchaseHistoryCompanion
+    Function({
+  Value<int> id,
+  Value<int> listId,
+  Value<String> listName,
+  Value<double> totalAmount,
+  Value<DateTime> purchasedAt,
+});
+
+final class $$PurchaseHistoryTableReferences extends BaseReferences<
+    _$AppDatabase, $PurchaseHistoryTable, PurchaseHistoryData> {
+  $$PurchaseHistoryTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $ShoppingListsTable _listIdTable(_$AppDatabase db) =>
+      db.shoppingLists.createAlias(
+          $_aliasNameGenerator(db.purchaseHistory.listId, db.shoppingLists.id));
+
+  $$ShoppingListsTableProcessedTableManager get listId {
+    final $_column = $_itemColumn<int>('list_id')!;
+
+    final manager = $$ShoppingListsTableTableManager($_db, $_db.shoppingLists)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_listIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+
+  static MultiTypedResultKey<$PurchaseHistoryItemsTable,
+      List<PurchaseHistoryItem>> _purchaseHistoryItemsRefsTable(
+          _$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.purchaseHistoryItems,
+          aliasName: $_aliasNameGenerator(db.purchaseHistory.id,
+              db.purchaseHistoryItems.purchaseHistoryId));
+
+  $$PurchaseHistoryItemsTableProcessedTableManager
+      get purchaseHistoryItemsRefs {
+    final manager = $$PurchaseHistoryItemsTableTableManager(
+            $_db, $_db.purchaseHistoryItems)
+        .filter(
+            (f) => f.purchaseHistoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_purchaseHistoryItemsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
+}
+
+class $$PurchaseHistoryTableFilterComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryTable> {
+  $$PurchaseHistoryTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get listName => $composableBuilder(
+      column: $table.listName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get totalAmount => $composableBuilder(
+      column: $table.totalAmount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get purchasedAt => $composableBuilder(
+      column: $table.purchasedAt, builder: (column) => ColumnFilters(column));
+
+  $$ShoppingListsTableFilterComposer get listId {
+    final $$ShoppingListsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.listId,
+        referencedTable: $db.shoppingLists,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShoppingListsTableFilterComposer(
+              $db: $db,
+              $table: $db.shoppingLists,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<bool> purchaseHistoryItemsRefs(
+      Expression<bool> Function($$PurchaseHistoryItemsTableFilterComposer f)
+          f) {
+    final $$PurchaseHistoryItemsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.purchaseHistoryItems,
+        getReferencedColumn: (t) => t.purchaseHistoryId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryItemsTableFilterComposer(
+              $db: $db,
+              $table: $db.purchaseHistoryItems,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return f(composer);
+  }
+}
+
+class $$PurchaseHistoryTableOrderingComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryTable> {
+  $$PurchaseHistoryTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get listName => $composableBuilder(
+      column: $table.listName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get totalAmount => $composableBuilder(
+      column: $table.totalAmount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get purchasedAt => $composableBuilder(
+      column: $table.purchasedAt, builder: (column) => ColumnOrderings(column));
+
+  $$ShoppingListsTableOrderingComposer get listId {
+    final $$ShoppingListsTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.listId,
+        referencedTable: $db.shoppingLists,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShoppingListsTableOrderingComposer(
+              $db: $db,
+              $table: $db.shoppingLists,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$PurchaseHistoryTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryTable> {
+  $$PurchaseHistoryTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get listName =>
+      $composableBuilder(column: $table.listName, builder: (column) => column);
+
+  GeneratedColumn<double> get totalAmount => $composableBuilder(
+      column: $table.totalAmount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get purchasedAt => $composableBuilder(
+      column: $table.purchasedAt, builder: (column) => column);
+
+  $$ShoppingListsTableAnnotationComposer get listId {
+    final $$ShoppingListsTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.listId,
+        referencedTable: $db.shoppingLists,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$ShoppingListsTableAnnotationComposer(
+              $db: $db,
+              $table: $db.shoppingLists,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+
+  Expression<T> purchaseHistoryItemsRefs<T extends Object>(
+      Expression<T> Function($$PurchaseHistoryItemsTableAnnotationComposer a)
+          f) {
+    final $$PurchaseHistoryItemsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.purchaseHistoryItems,
+            getReferencedColumn: (t) => t.purchaseHistoryId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$PurchaseHistoryItemsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.purchaseHistoryItems,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
+}
+
+class $$PurchaseHistoryTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PurchaseHistoryTable,
+    PurchaseHistoryData,
+    $$PurchaseHistoryTableFilterComposer,
+    $$PurchaseHistoryTableOrderingComposer,
+    $$PurchaseHistoryTableAnnotationComposer,
+    $$PurchaseHistoryTableCreateCompanionBuilder,
+    $$PurchaseHistoryTableUpdateCompanionBuilder,
+    (PurchaseHistoryData, $$PurchaseHistoryTableReferences),
+    PurchaseHistoryData,
+    PrefetchHooks Function({bool listId, bool purchaseHistoryItemsRefs})> {
+  $$PurchaseHistoryTableTableManager(
+      _$AppDatabase db, $PurchaseHistoryTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PurchaseHistoryTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PurchaseHistoryTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PurchaseHistoryTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> listId = const Value.absent(),
+            Value<String> listName = const Value.absent(),
+            Value<double> totalAmount = const Value.absent(),
+            Value<DateTime> purchasedAt = const Value.absent(),
+          }) =>
+              PurchaseHistoryCompanion(
+            id: id,
+            listId: listId,
+            listName: listName,
+            totalAmount: totalAmount,
+            purchasedAt: purchasedAt,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int listId,
+            required String listName,
+            required double totalAmount,
+            Value<DateTime> purchasedAt = const Value.absent(),
+          }) =>
+              PurchaseHistoryCompanion.insert(
+            id: id,
+            listId: listId,
+            listName: listName,
+            totalAmount: totalAmount,
+            purchasedAt: purchasedAt,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$PurchaseHistoryTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: (
+              {listId = false, purchaseHistoryItemsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (purchaseHistoryItemsRefs) db.purchaseHistoryItems
+              ],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (listId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.listId,
+                    referencedTable:
+                        $$PurchaseHistoryTableReferences._listIdTable(db),
+                    referencedColumn:
+                        $$PurchaseHistoryTableReferences._listIdTable(db).id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (purchaseHistoryItemsRefs)
+                    await $_getPrefetchedData<PurchaseHistoryData,
+                            $PurchaseHistoryTable, PurchaseHistoryItem>(
+                        currentTable: table,
+                        referencedTable: $$PurchaseHistoryTableReferences
+                            ._purchaseHistoryItemsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$PurchaseHistoryTableReferences(db, table, p0)
+                                .purchaseHistoryItemsRefs,
+                        referencedItemsForCurrentItem:
+                            (item, referencedItems) => referencedItems
+                                .where((e) => e.purchaseHistoryId == item.id),
+                        typedResults: items)
+                ];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$PurchaseHistoryTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $PurchaseHistoryTable,
+    PurchaseHistoryData,
+    $$PurchaseHistoryTableFilterComposer,
+    $$PurchaseHistoryTableOrderingComposer,
+    $$PurchaseHistoryTableAnnotationComposer,
+    $$PurchaseHistoryTableCreateCompanionBuilder,
+    $$PurchaseHistoryTableUpdateCompanionBuilder,
+    (PurchaseHistoryData, $$PurchaseHistoryTableReferences),
+    PurchaseHistoryData,
+    PrefetchHooks Function({bool listId, bool purchaseHistoryItemsRefs})>;
+typedef $$PurchaseHistoryItemsTableCreateCompanionBuilder
+    = PurchaseHistoryItemsCompanion Function({
+  Value<int> id,
+  required int purchaseHistoryId,
+  required String productName,
+  required String category,
+  required int quantityBought,
+  required double realPrice,
+  required double lineTotal,
+});
+typedef $$PurchaseHistoryItemsTableUpdateCompanionBuilder
+    = PurchaseHistoryItemsCompanion Function({
+  Value<int> id,
+  Value<int> purchaseHistoryId,
+  Value<String> productName,
+  Value<String> category,
+  Value<int> quantityBought,
+  Value<double> realPrice,
+  Value<double> lineTotal,
+});
+
+final class $$PurchaseHistoryItemsTableReferences extends BaseReferences<
+    _$AppDatabase, $PurchaseHistoryItemsTable, PurchaseHistoryItem> {
+  $$PurchaseHistoryItemsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $PurchaseHistoryTable _purchaseHistoryIdTable(_$AppDatabase db) =>
+      db.purchaseHistory.createAlias($_aliasNameGenerator(
+          db.purchaseHistoryItems.purchaseHistoryId, db.purchaseHistory.id));
+
+  $$PurchaseHistoryTableProcessedTableManager get purchaseHistoryId {
+    final $_column = $_itemColumn<int>('purchase_history_id')!;
+
+    final manager =
+        $$PurchaseHistoryTableTableManager($_db, $_db.purchaseHistory)
+            .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_purchaseHistoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$PurchaseHistoryItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryItemsTable> {
+  $$PurchaseHistoryItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get quantityBought => $composableBuilder(
+      column: $table.quantityBought,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get realPrice => $composableBuilder(
+      column: $table.realPrice, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lineTotal => $composableBuilder(
+      column: $table.lineTotal, builder: (column) => ColumnFilters(column));
+
+  $$PurchaseHistoryTableFilterComposer get purchaseHistoryId {
+    final $$PurchaseHistoryTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.purchaseHistoryId,
+        referencedTable: $db.purchaseHistory,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryTableFilterComposer(
+              $db: $db,
+              $table: $db.purchaseHistory,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$PurchaseHistoryItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryItemsTable> {
+  $$PurchaseHistoryItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category => $composableBuilder(
+      column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get quantityBought => $composableBuilder(
+      column: $table.quantityBought,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get realPrice => $composableBuilder(
+      column: $table.realPrice, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lineTotal => $composableBuilder(
+      column: $table.lineTotal, builder: (column) => ColumnOrderings(column));
+
+  $$PurchaseHistoryTableOrderingComposer get purchaseHistoryId {
+    final $$PurchaseHistoryTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.purchaseHistoryId,
+        referencedTable: $db.purchaseHistory,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryTableOrderingComposer(
+              $db: $db,
+              $table: $db.purchaseHistory,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$PurchaseHistoryItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PurchaseHistoryItemsTable> {
+  $$PurchaseHistoryItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productName => $composableBuilder(
+      column: $table.productName, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get quantityBought => $composableBuilder(
+      column: $table.quantityBought, builder: (column) => column);
+
+  GeneratedColumn<double> get realPrice =>
+      $composableBuilder(column: $table.realPrice, builder: (column) => column);
+
+  GeneratedColumn<double> get lineTotal =>
+      $composableBuilder(column: $table.lineTotal, builder: (column) => column);
+
+  $$PurchaseHistoryTableAnnotationComposer get purchaseHistoryId {
+    final $$PurchaseHistoryTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.purchaseHistoryId,
+        referencedTable: $db.purchaseHistory,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$PurchaseHistoryTableAnnotationComposer(
+              $db: $db,
+              $table: $db.purchaseHistory,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$PurchaseHistoryItemsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $PurchaseHistoryItemsTable,
+    PurchaseHistoryItem,
+    $$PurchaseHistoryItemsTableFilterComposer,
+    $$PurchaseHistoryItemsTableOrderingComposer,
+    $$PurchaseHistoryItemsTableAnnotationComposer,
+    $$PurchaseHistoryItemsTableCreateCompanionBuilder,
+    $$PurchaseHistoryItemsTableUpdateCompanionBuilder,
+    (PurchaseHistoryItem, $$PurchaseHistoryItemsTableReferences),
+    PurchaseHistoryItem,
+    PrefetchHooks Function({bool purchaseHistoryId})> {
+  $$PurchaseHistoryItemsTableTableManager(
+      _$AppDatabase db, $PurchaseHistoryItemsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PurchaseHistoryItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PurchaseHistoryItemsTableOrderingComposer(
+                  $db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PurchaseHistoryItemsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> purchaseHistoryId = const Value.absent(),
+            Value<String> productName = const Value.absent(),
+            Value<String> category = const Value.absent(),
+            Value<int> quantityBought = const Value.absent(),
+            Value<double> realPrice = const Value.absent(),
+            Value<double> lineTotal = const Value.absent(),
+          }) =>
+              PurchaseHistoryItemsCompanion(
+            id: id,
+            purchaseHistoryId: purchaseHistoryId,
+            productName: productName,
+            category: category,
+            quantityBought: quantityBought,
+            realPrice: realPrice,
+            lineTotal: lineTotal,
+          ),
+          createCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            required int purchaseHistoryId,
+            required String productName,
+            required String category,
+            required int quantityBought,
+            required double realPrice,
+            required double lineTotal,
+          }) =>
+              PurchaseHistoryItemsCompanion.insert(
+            id: id,
+            purchaseHistoryId: purchaseHistoryId,
+            productName: productName,
+            category: category,
+            quantityBought: quantityBought,
+            realPrice: realPrice,
+            lineTotal: lineTotal,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable(table),
+                    $$PurchaseHistoryItemsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({purchaseHistoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (purchaseHistoryId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.purchaseHistoryId,
+                    referencedTable: $$PurchaseHistoryItemsTableReferences
+                        ._purchaseHistoryIdTable(db),
+                    referencedColumn: $$PurchaseHistoryItemsTableReferences
+                        ._purchaseHistoryIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$PurchaseHistoryItemsTableProcessedTableManager
+    = ProcessedTableManager<
+        _$AppDatabase,
+        $PurchaseHistoryItemsTable,
+        PurchaseHistoryItem,
+        $$PurchaseHistoryItemsTableFilterComposer,
+        $$PurchaseHistoryItemsTableOrderingComposer,
+        $$PurchaseHistoryItemsTableAnnotationComposer,
+        $$PurchaseHistoryItemsTableCreateCompanionBuilder,
+        $$PurchaseHistoryItemsTableUpdateCompanionBuilder,
+        (PurchaseHistoryItem, $$PurchaseHistoryItemsTableReferences),
+        PurchaseHistoryItem,
+        PrefetchHooks Function({bool purchaseHistoryId})>;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5485,4 +6939,8 @@ class $AppDatabaseManager {
       $$PriceHistoryTableTableManager(_db, _db.priceHistory);
   $$CategoriesTableTableManager get categories =>
       $$CategoriesTableTableManager(_db, _db.categories);
+  $$PurchaseHistoryTableTableManager get purchaseHistory =>
+      $$PurchaseHistoryTableTableManager(_db, _db.purchaseHistory);
+  $$PurchaseHistoryItemsTableTableManager get purchaseHistoryItems =>
+      $$PurchaseHistoryItemsTableTableManager(_db, _db.purchaseHistoryItems);
 }

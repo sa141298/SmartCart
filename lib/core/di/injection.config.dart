@@ -170,6 +170,14 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i486.UpdateShoppingItem(gh<_i1057.ShoppingRepository>()));
     gh.lazySingleton<_i486.DeleteShoppingItem>(
         () => _i486.DeleteShoppingItem(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.SavePurchaseHistory>(
+        () => _i486.SavePurchaseHistory(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.GetPurchaseHistory>(
+        () => _i486.GetPurchaseHistory(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.GetAllPurchaseHistory>(
+        () => _i486.GetAllPurchaseHistory(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.DeletePurchaseHistory>(
+        () => _i486.DeletePurchaseHistory(gh<_i1057.ShoppingRepository>()));
     gh.lazySingleton<_i897.BudgetRepository>(() => _i723.BudgetRepositoryImpl(
           gh<_i209.BudgetLocalDatasource>(),
           gh<_i1057.ShoppingRepository>(),
@@ -186,6 +194,10 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i486.DeleteShoppingList>(),
           gh<_i486.UpdateShoppingItem>(),
           gh<_i486.DeleteShoppingItem>(),
+          gh<_i486.SavePurchaseHistory>(),
+          gh<_i486.GetPurchaseHistory>(),
+          gh<_i486.GetAllPurchaseHistory>(),
+          gh<_i486.DeletePurchaseHistory>(),
           gh<_i161.FreeVersionGuard>(),
           gh<_i1057.ShoppingRepository>(),
         ));

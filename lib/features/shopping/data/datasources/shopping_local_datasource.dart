@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:injectable/injectable.dart';
 import 'package:smartcart/core/database/database.dart';
+import 'package:smartcart/features/shopping/domain/entities/purchase_history_item.dart'
+    as entity_item;
 import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart'
     as entity;
 import 'package:smartcart/features/shopping/domain/entities/shopping_list.dart'
@@ -159,5 +161,64 @@ class ShoppingLocalDatasource {
       ..where(_db.shoppingLists.status.equals('active'));
     final row = await query.getSingle();
     return row.read(count) ?? 0;
+  }
+
+  Future<void> savePurchaseHistory(
+    int listId,
+    String listName,
+    double totalAmount,
+    List<entity_item.PurchaseHistoryItemEntity> items,
+  ) async {
+    await _db.transaction(() async {
+      final historyId = await _db.into(_db.purchaseHistory).insert(
+        PurchaseHistoryCompanion.insert(
+          listId: listId,
+          listName: listName,
+          totalAmount: totalAmount,
+        ),
+      );
+      for (final item in items) {
+        await _db.into(_db.purchaseHistoryItems).insert(
+          PurchaseHistoryItemsCompanion.insert(
+            purchaseHistoryId: historyId,
+            productName: item.productName,
+            category: item.category,
+            quantityBought: item.quantityBought,
+            realPrice: item.realPrice,
+            lineTotal: item.lineTotal,
+          ),
+        );
+      }
+    });
+  }
+
+  Future<List<PurchaseHistoryData>> getPurchaseHistoryByList(int listId) {
+    return (_db.select(_db.purchaseHistory)
+          ..where((t) => t.listId.equals(listId))
+          ..orderBy([(t) => OrderingTerm.desc(t.purchasedAt)]))
+        .get();
+  }
+
+  Future<List<PurchaseHistoryData>> getAllPurchaseHistory() {
+    return (_db.select(_db.purchaseHistory)
+          ..orderBy([(t) => OrderingTerm.desc(t.purchasedAt)]))
+        .get();
+  }
+
+  Future<List<PurchaseHistoryItem>> getPurchaseHistoryItems(int historyId) {
+    return (_db.select(_db.purchaseHistoryItems)
+          ..where((t) => t.purchaseHistoryId.equals(historyId)))
+        .get();
+  }
+
+  Future<void> deletePurchaseHistory(int historyId) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.purchaseHistoryItems)
+            ..where((t) => t.purchaseHistoryId.equals(historyId)))
+          .go();
+      await (_db.delete(_db.purchaseHistory)
+            ..where((t) => t.id.equals(historyId)))
+          .go();
+    });
   }
 }

@@ -5,7 +5,7 @@ import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:smartcart/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:smartcart/features/dashboard/presentation/widgets/budget_summary_card.dart';
-import 'package:smartcart/features/dashboard/presentation/widgets/recent_list_card.dart';
+import 'package:smartcart/features/dashboard/presentation/widgets/recent_purchase_card.dart';
 import 'package:smartcart/features/dashboard/presentation/widgets/restock_alert_card.dart';
 import 'package:smartcart/shared/widgets/sc_error_widget.dart';
 import 'package:smartcart/shared/widgets/sc_loading_widget.dart';
@@ -30,6 +30,11 @@ class _DashboardPageState extends State<DashboardPage> {
       appBar: AppBar(
         title: const Text('SmartCart'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Historial de compras',
+            onPressed: () => context.push('/purchases'),
+          ),
           IconButton(
             icon: const Icon(Icons.inventory_2_outlined),
             onPressed: () => context.push('/inventory'),
@@ -64,17 +69,16 @@ class _DashboardPageState extends State<DashboardPage> {
                       ),
                     ),
                   const SizedBox(height: 16),
-                  Text('Listas recientes', style: Theme.of(context).textTheme.titleMedium),
+                  Text('Compras recientes', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 8),
-                  if (state.recentLists.isEmpty)
-                    const Text('No hay listas activas')
+                  if (state.recentPurchases.isEmpty)
+                    const Text('No hay compras registradas')
                   else
-                    ...state.recentLists.map(
-                      (l) => Padding(
+                    ...state.recentPurchases.map(
+                      (p) => Padding(
                         padding: const EdgeInsets.only(bottom: 8),
-                        child: RecentListCard(
-                          list: l,
-                          onTap: () => context.push('/shopping/${l.id}'),
+                        child: RecentPurchaseCard(
+                          purchase: p,
                         ),
                       ),
                     ),
