@@ -14,10 +14,12 @@ class ShoppingCubit extends Cubit<ShoppingState> {
   final GetActiveLists _getActiveLists;
   final GetShoppingListById _getListById;
   final CreateShoppingList _createList;
+  final UpdateShoppingList _updateList;
   final AddItemToList _addItem;
   final MarkItemPurchased _markPurchased;
   final DuplicateList _duplicateList;
   final CompleteShoppingList _completeList;
+  final DeleteShoppingList _deleteList;
   final FreeVersionGuard _guard;
   final ShoppingRepository _repository;
 
@@ -28,10 +30,12 @@ class ShoppingCubit extends Cubit<ShoppingState> {
     this._getActiveLists,
     this._getListById,
     this._createList,
+    this._updateList,
     this._addItem,
     this._markPurchased,
     this._duplicateList,
     this._completeList,
+    this._deleteList,
     this._guard,
     this._repository,
   ) : super(ShoppingLoading());
@@ -81,6 +85,16 @@ class ShoppingCubit extends Cubit<ShoppingState> {
     }
   }
 
+  Future<bool> updateList(ShoppingListEntity list) async {
+    try {
+      await _updateList(list);
+      return true;
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+      return false;
+    }
+  }
+
   Future<void> addItem(ShoppingItemEntity item) async {
     try {
       await _addItem(item);
@@ -108,6 +122,14 @@ class ShoppingCubit extends Cubit<ShoppingState> {
   Future<void> complete(int listId) async {
     try {
       await _completeList(listId);
+    } catch (e) {
+      if (!isClosed) emit(ShoppingError(e.toString()));
+    }
+  }
+
+  Future<void> deleteList(int listId) async {
+    try {
+      await _deleteList(listId);
     } catch (e) {
       if (!isClosed) emit(ShoppingError(e.toString()));
     }

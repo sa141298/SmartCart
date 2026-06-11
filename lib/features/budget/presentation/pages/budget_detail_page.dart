@@ -70,7 +70,8 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     return Scaffold(
       appBar: const ScAppBar(title: 'Detalle presupuesto', showBack: true),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addList,
+        heroTag: 'budget_detail_add_list',
+        onPressed: () => _addList(),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add),

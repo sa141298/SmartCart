@@ -197,6 +197,15 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
   }
 
   @override
+  Future<void> deleteList(int listId) async {
+    try {
+      await _datasource.deleteList(listId);
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
+  }
+
+  @override
   Future<int> countActiveLists() => _datasource.countActiveLists();
 
   Future<void> _recalculateTotals(int listId) async {

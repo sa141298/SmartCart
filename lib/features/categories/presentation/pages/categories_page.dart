@@ -40,6 +40,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
     return Scaffold(
       appBar: const ScAppBar(title: 'Categorías', showBack: true),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'categories_new',
         onPressed: () => context.push('/categories/new'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

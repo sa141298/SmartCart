@@ -147,6 +147,11 @@ class ShoppingLocalDatasource {
     return (_db.delete(_db.shoppingItems)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<void> deleteList(int id) async {
+    await (_db.delete(_db.shoppingItems)..where((t) => t.listId.equals(id))).go();
+    await (_db.delete(_db.shoppingLists)..where((t) => t.id.equals(id))).go();
+  }
+
   Future<int> countActiveLists() async {
     final count = _db.shoppingLists.id.count();
     final query = _db.selectOnly(_db.shoppingLists)

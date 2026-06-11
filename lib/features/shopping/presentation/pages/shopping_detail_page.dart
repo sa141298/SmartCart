@@ -9,6 +9,7 @@ import 'package:smartcart/features/shopping/presentation/cubit/shopping_state.da
 import 'package:smartcart/features/shopping/presentation/widgets/add_item_bottom_sheet.dart';
 import 'package:smartcart/features/shopping/presentation/widgets/shopping_item_tile.dart';
 import 'package:smartcart/shared/widgets/sc_app_bar.dart';
+import 'package:smartcart/shared/widgets/sc_confirmation_dialog.dart';
 import 'package:smartcart/shared/widgets/sc_error_widget.dart';
 import 'package:smartcart/shared/widgets/sc_loading_widget.dart';
 
@@ -27,6 +28,22 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
     context.read<ShoppingCubit>().loadDetail(widget.listId);
   }
 
+  void _confirmDelete() {
+    showDialog(
+      context: context,
+      builder: (_) => ScConfirmationDialog(
+        title: 'Eliminar lista',
+        message: '¿Eliminar esta lista y todos sus artículos?',
+        confirmLabel: 'Eliminar',
+        confirmColor: AppColors.danger,
+        onConfirm: () {
+          context.read<ShoppingCubit>().deleteList(widget.listId);
+          context.pop();
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,16 +57,20 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
               return PopupMenuButton<String>(
                 onSelected: (value) {
                   final cubit = context.read<ShoppingCubit>();
+                  if (value == 'edit') context.push('/shopping/${widget.listId}/edit');
                   if (value == 'duplicate') cubit.duplicate(widget.listId);
                   if (value == 'complete') {
                     cubit.complete(widget.listId).then((_) {
                       if (context.mounted) context.pop();
                     });
                   }
+                  if (value == 'delete') _confirmDelete();
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'duplicate', child: Text('Duplicar')),
-                  const PopupMenuItem(value: 'complete', child: Text('Completar')),
+                  const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Editar'), dense: true, contentPadding: EdgeInsets.zero)),
+                  const PopupMenuItem(value: 'duplicate', child: ListTile(leading: Icon(Icons.copy_outlined), title: Text('Duplicar'), dense: true, contentPadding: EdgeInsets.zero)),
+                  const PopupMenuItem(value: 'complete', child: ListTile(leading: Icon(Icons.check_circle_outline), title: Text('Completar'), dense: true, contentPadding: EdgeInsets.zero)),
+                  const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.danger), title: Text('Eliminar', style: TextStyle(color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
                 ],
               );
             },
@@ -57,6 +78,7 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'shopping_detail_add_item',
         onPressed: () => _showAddItem(context),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add, color: Colors.white),

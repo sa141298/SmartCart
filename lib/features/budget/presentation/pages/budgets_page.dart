@@ -29,6 +29,7 @@ class _BudgetsPageState extends State<BudgetsPage> {
     return Scaffold(
       appBar: const ScAppBar(title: 'Presupuestos'),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'budgets_new',
         onPressed: () => context.push('/budget/new'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

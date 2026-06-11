@@ -14,5 +14,6 @@ abstract class ShoppingRepository {
   Future<void> markItemPurchased(int itemId, {double? realPrice, int? quantityBought});
   Future<int> duplicateList(int listId);
   Future<void> completeList(int listId);
+  Future<void> deleteList(int listId);
   Future<int> countActiveLists();
 }

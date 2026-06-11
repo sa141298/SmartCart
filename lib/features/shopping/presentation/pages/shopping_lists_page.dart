@@ -29,6 +29,7 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
     return Scaffold(
       appBar: const ScAppBar(title: 'Listas de compra'),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'shopping_lists_new',
         onPressed: () => context.push('/shopping/new'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

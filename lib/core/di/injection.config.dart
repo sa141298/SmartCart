@@ -160,16 +160,22 @@ extension GetItInjectableX on _i174.GetIt {
         () => _i486.DuplicateList(gh<_i1057.ShoppingRepository>()));
     gh.lazySingleton<_i486.CompleteShoppingList>(
         () => _i486.CompleteShoppingList(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.UpdateShoppingList>(
+        () => _i486.UpdateShoppingList(gh<_i1057.ShoppingRepository>()));
     gh.lazySingleton<_i486.GetShoppingListById>(
         () => _i486.GetShoppingListById(gh<_i1057.ShoppingRepository>()));
+    gh.lazySingleton<_i486.DeleteShoppingList>(
+        () => _i486.DeleteShoppingList(gh<_i1057.ShoppingRepository>()));
     gh.factory<_i287.ShoppingCubit>(() => _i287.ShoppingCubit(
           gh<_i486.GetActiveLists>(),
           gh<_i486.GetShoppingListById>(),
           gh<_i486.CreateShoppingList>(),
+          gh<_i486.UpdateShoppingList>(),
           gh<_i486.AddItemToList>(),
           gh<_i486.MarkItemPurchased>(),
           gh<_i486.DuplicateList>(),
           gh<_i486.CompleteShoppingList>(),
+          gh<_i486.DeleteShoppingList>(),
           gh<_i161.FreeVersionGuard>(),
           gh<_i1057.ShoppingRepository>(),
         ));

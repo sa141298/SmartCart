@@ -47,8 +47,22 @@ class CompleteShoppingList {
 }
 
 @lazySingleton
+class UpdateShoppingList {
+  final ShoppingRepository _repository;
+  UpdateShoppingList(this._repository);
+  Future<void> call(ShoppingListEntity list) => _repository.updateList(list);
+}
+
+@lazySingleton
 class GetShoppingListById {
   final ShoppingRepository _repository;
   GetShoppingListById(this._repository);
   Stream<ShoppingListEntity?> call(int id) => _repository.watchListById(id);
+}
+
+@lazySingleton
+class DeleteShoppingList {
+  final ShoppingRepository _repository;
+  DeleteShoppingList(this._repository);
+  Future<void> call(int listId) => _repository.deleteList(listId);
 }

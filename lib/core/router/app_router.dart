@@ -7,7 +7,6 @@ import 'package:smartcart/features/budget/presentation/cubit/budget_cubit.dart';
 import 'package:smartcart/features/budget/presentation/pages/budget_detail_page.dart';
 import 'package:smartcart/features/budget/presentation/pages/budget_form_page.dart';
 import 'package:smartcart/features/budget/presentation/pages/budgets_page.dart';
-import 'package:smartcart/features/categories/presentation/cubit/category_cubit.dart';
 import 'package:smartcart/features/categories/presentation/pages/categories_page.dart';
 import 'package:smartcart/features/categories/presentation/pages/category_form_page.dart';
 import 'package:smartcart/features/dashboard/presentation/cubit/dashboard_cubit.dart';
@@ -32,12 +31,7 @@ GoRouter createAppRouter() {
     initialLocation: '/',
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => getIt<CategoryCubit>()..load()),
-          ],
-          child: MainScaffold(shell: shell),
-        ),
+        builder: (context, state, shell) => MainScaffold(shell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -107,6 +101,17 @@ GoRouter createAppRouter() {
                         listId: int.parse(state.pathParameters['id']!),
                       ),
                     ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (_, state) => BlocProvider.value(
+                          value: getIt<ShoppingCubit>(),
+                          child: ShoppingListFormPage(
+                            listId: int.parse(state.pathParameters['id']!),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
