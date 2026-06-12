@@ -154,6 +154,16 @@ class ShoppingLocalDatasource {
     return (_db.delete(_db.shoppingItems)..where((t) => t.id.equals(id))).go();
   }
 
+  Future<void> resetListItems(int listId) {
+    return (_db.update(_db.shoppingItems)..where((t) => t.listId.equals(listId)))
+        .write(const ShoppingItemsCompanion(
+          isPurchased: Value(false),
+          realPrice: Value(null),
+          quantityBought: Value(null),
+          purchasedAt: Value(null),
+        ));
+  }
+
   Future<void> deleteList(int id) async {
     await (_db.delete(_db.shoppingItems)..where((t) => t.listId.equals(id))).go();
     await (_db.delete(_db.shoppingLists)..where((t) => t.id.equals(id))).go();

@@ -65,10 +65,45 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
     if (mounted) context.read<BudgetCubit>().loadDetail(widget.budgetId);
   }
 
+  Future<void> _resetBudget() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Resetear presupuesto'),
+        content: const Text(
+          'Se resetearán todas las listas vinculadas: los artículos volverán a estado "sin comprar" y las listas se reactivarán.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Resetear')),
+        ],
+      ),
+    );
+    if (confirm != true || !mounted) return;
+
+    final state = context.read<BudgetCubit>().state;
+    if (state is! BudgetDetailLoaded) return;
+    final repo = getIt<ShoppingRepository>();
+    for (final list in state.summary.shoppingLists) {
+      await repo.resetList(list.id!);
+    }
+    if (mounted) context.read<BudgetCubit>().loadDetail(widget.budgetId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const ScAppBar(title: 'Detalle presupuesto', showBack: true),
+      appBar: ScAppBar(
+        title: 'Detalle presupuesto',
+        showBack: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Resetear presupuesto',
+            onPressed: () => _resetBudget(),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'budget_detail_add_list',
         onPressed: () => _addList(),

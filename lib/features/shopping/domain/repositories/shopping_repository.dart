@@ -16,6 +16,7 @@ abstract class ShoppingRepository {
   Future<void> markItemPurchased(int itemId, {double? realPrice, int? quantityBought});
   Future<int> duplicateList(int listId);
   Future<void> completeList(int listId);
+  Future<void> resetList(int listId);
   Future<void> deleteList(int listId);
   Future<int> countActiveLists();
   Future<void> savePurchaseHistory(int listId, String listName, double totalAmount, List<PurchaseHistoryItemEntity> items);

@@ -198,6 +198,22 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
   }
 
   @override
+  Future<void> resetList(int listId) async {
+    try {
+      await _datasource.resetListItems(listId);
+      final list = await getListById(listId);
+      if (list == null) return;
+      await updateList(list.copyWith(
+        status: 'active',
+        completedAt: null,
+        realTotal: 0,
+      ));
+    } catch (e) {
+      throw DatabaseException(message: e.toString());
+    }
+  }
+
+  @override
   Future<void> deleteList(int listId) async {
     try {
       await _datasource.deleteList(listId);

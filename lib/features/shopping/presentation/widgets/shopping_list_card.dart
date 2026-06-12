@@ -31,56 +31,103 @@ class ShoppingListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Card(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(list.name, style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                  _TypeChip(type: list.type),
-                  PopupMenuButton<String>(
-                    onSelected: (v) {
-                      if (v == 'edit') context.push('/shopping/${list.id}/edit');
-                      if (v == 'compra') context.push('/shopping/${list.id}/compra');
-                      if (v == 'delete') _confirmDelete(context);
-                    },
-                    itemBuilder: (_) => [
-                      const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Editar'), dense: true, contentPadding: EdgeInsets.zero)),
-                      const PopupMenuItem(value: 'compra', child: ListTile(leading: Icon(Icons.shopping_cart_outlined, color: AppColors.primary), title: Text('Modo compra', style: TextStyle(color: AppColors.primary)), dense: true, contentPadding: EdgeInsets.zero)),
-                      const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.danger), title: Text('Eliminar', style: TextStyle(color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(list.name, style: Theme.of(context).textTheme.titleMedium),
+                      ),
+                      _TypeChip(type: list.type),
+                      PopupMenuButton<String>(
+                        onSelected: (v) {
+                          if (v == 'edit') context.push('/shopping/${list.id}/edit');
+                          if (v == 'delete') _confirmDelete(context);
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(value: 'edit', child: ListTile(leading: Icon(Icons.edit_outlined), title: Text('Editar'), dense: true, contentPadding: EdgeInsets.zero)),
+                          const PopupMenuItem(value: 'delete', child: ListTile(leading: Icon(Icons.delete_outline, color: AppColors.danger), title: Text('Eliminar', style: TextStyle(color: AppColors.danger)), dense: true, contentPadding: EdgeInsets.zero)),
+                        ],
+                      ),
                     ],
                   ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Icon(Icons.receipt_long_outlined, size: 14, color: cs.onSurfaceVariant),
+                      const SizedBox(width: 4),
+                      Text(
+                        '${list.purchasedCount}/${list.totalCount} items',
+                        style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Text(
+                        CurrencyFormatter.format(list.estimatedTotal),
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: cs.onSurface,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (list.targetDate != null) ...[
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Icon(Icons.calendar_today, size: 12, color: cs.onSurfaceVariant),
+                        const SizedBox(width: 4),
+                        Text(
+                          DateFormatter.formatShort(list.targetDate!),
+                          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            ),
+          ),
+          InkWell(
+            onTap: () => context.push('/shopping/${list.id}/compra'),
+            child: Container(
+              decoration: BoxDecoration(
+                color: cs.primary.withValues(alpha: 0.08),
+                border: Border(top: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
                 children: [
-                  Text('${list.purchasedCount}/${list.totalCount} items'),
-                  Text(CurrencyFormatter.format(list.estimatedTotal)),
-                ],
-              ),
-                if (list.targetDate != null) ...[
-                  const SizedBox(height: 4),
+                  Icon(Icons.shopping_cart_outlined, size: 22, color: cs.primary),
+                  const SizedBox(width: 10),
                   Text(
-                    'Objetivo: ${DateFormatter.formatShort(list.targetDate!)}',
+                    'Modo compra',
                     style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: 12,
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
                     ),
                   ),
+                  const Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: 14, color: cs.primary),
                 ],
-            ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

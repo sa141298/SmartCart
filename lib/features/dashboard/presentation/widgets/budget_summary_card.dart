@@ -133,7 +133,29 @@ class _BudgetSummaryCardState extends State<BudgetSummaryCard> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(list.name, style: const TextStyle(fontWeight: FontWeight.w500)),
+                          Row(
+                            children: [
+                              Flexible(child: Text(list.name, style: const TextStyle(fontWeight: FontWeight.w500))),
+                              if (list.progress >= 1.0) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.success.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Text(
+                                    'Completada',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.success,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                           Text(
                             '${list.items.length} artículos · ${CurrencyFormatter.format(list.estimatedTotal)}',
                             style: TextStyle(
