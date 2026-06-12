@@ -9,6 +9,7 @@ import 'package:smartcart/features/categories/presentation/cubit/category_state.
 import 'package:smartcart/features/products/domain/entities/product.dart';
 import 'package:smartcart/features/products/presentation/widgets/category_chip.dart';
 import 'package:smartcart/shared/models/category.dart';
+import 'package:smartcart/shared/widgets/unit_text.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -84,13 +85,7 @@ class ProductCard extends StatelessWidget {
                           chipColor: chipColor,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          product.unit,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
+                        UnitText(unit: product.unit),
                       ],
                     ),
                   ],

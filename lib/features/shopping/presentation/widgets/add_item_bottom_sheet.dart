@@ -13,6 +13,7 @@ import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.da
 import 'package:smartcart/shared/widgets/sc_button.dart';
 import 'package:smartcart/shared/widgets/sc_text_field.dart';
 import 'package:smartcart/shared/widgets/unit_selector.dart';
+import 'package:smartcart/shared/widgets/unit_text.dart';
 
 class AddItemBottomSheet extends StatefulWidget {
   final int listId;
@@ -201,7 +202,12 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
                         ),
                       ),
                       title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w500)),
-                      subtitle: Text('${p.unit} · ${CurrencyFormatter.format(p.estimatedPrice)}'),
+                      subtitle: Row(
+                        children: [
+                          UnitText(unit: p.unit),
+                          Text(' · ${CurrencyFormatter.format(p.estimatedPrice)}'),
+                        ],
+                      ),
                       onTap: () => _selectProduct(p),
                     );
                   },

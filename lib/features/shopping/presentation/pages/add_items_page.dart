@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smartcart/core/di/injection.dart';
 import 'package:smartcart/core/theme/app_colors.dart';
@@ -14,6 +15,7 @@ import 'package:smartcart/features/products/presentation/pages/product_form_page
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_state.dart';
 import 'package:smartcart/shared/models/category.dart';
+import 'package:smartcart/shared/widgets/unit_text.dart';
 
 class AddItemsPage extends StatefulWidget {
   final int listId;
@@ -116,7 +118,8 @@ class _AddItemsPageState extends State<AddItemsPage> {
   }
 
   void _setDefaultQuantity(Product product, int quantity) {
-    final price = double.tryParse(_priceControllers[product.id]?.text.trim() ?? '0') ?? 0;
+    double price = double.tryParse(_priceControllers[product.id]?.text.trim() ?? '0') ?? 0;
+    if (price < 0) price = 0;
     setState(() => _quantities[product.id!] = quantity);
     if (quantity > 0 && price > 0) {
       getIt<ProductRepository>().saveProduct(product.copyWith(estimatedPrice: price));
@@ -358,7 +361,6 @@ class _AddItemsPageState extends State<AddItemsPage> {
   Widget _buildSuggestionsTab() {
     final query = _searchController.text.trim().toLowerCase();
     final suggestions = _defaultProducts.where((p) {
-      if (p.estimatedPrice > 0) return false;
       if (query.isNotEmpty && !p.name.toLowerCase().contains(query)) return false;
       return true;
     }).toList();
@@ -487,7 +489,7 @@ class _ProductCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: cat.color.withValues(alpha: 0.12),
+                  color: cat.color.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(cat.icon, color: cat.color, size: 22),
@@ -500,9 +502,14 @@ class _ProductCard extends StatelessWidget {
                   children: [
                     Text(product.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 2),
-                    Text(
-                      '${CurrencyFormatter.format(product.estimatedPrice)} · ${product.unit}',
-                      style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Row(
+                      children: [
+                        Text(
+                          '${CurrencyFormatter.format(product.estimatedPrice)} · ',
+                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        ),
+                        UnitText(unit: product.unit),
+                      ],
                     ),
                   ],
                 ),
@@ -560,7 +567,7 @@ class _SuggestionCardState extends State<_SuggestionCard> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: cat.color.withValues(alpha: 0.12),
+                  color: cat.color.withValues(alpha: 0.18),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(cat.icon, color: cat.color, size: 22),
@@ -581,6 +588,9 @@ class _SuggestionCardState extends State<_SuggestionCard> {
                           child: TextField(
                             controller: widget.priceController,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                            ],
                             decoration: InputDecoration(
                               prefixText: 'RD\$ ',
                               prefixStyle: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -593,7 +603,7 @@ class _SuggestionCardState extends State<_SuggestionCard> {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Text(widget.product.unit, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                        Flexible(child: UnitText(unit: widget.product.unit)),
                       ],
                     ),
                   ],

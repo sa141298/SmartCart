@@ -99,10 +99,9 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
   @override
   Future<void> deleteItem(int id) async {
     try {
-      final items = await _datasource.getItemsForList(0);
-      final item = items.where((i) => i.id == id).firstOrNull;
+      final row = await _datasource.getItemById(id);
       await _datasource.deleteItem(id);
-      if (item != null) await _recalculateTotals(item.listId);
+      if (row != null) await _recalculateTotals(row.listId);
     } catch (e) {
       throw DatabaseException(message: e.toString());
     }
@@ -292,13 +291,5 @@ class ShoppingRepositoryImpl implements ShoppingRepository {
     } catch (e) {
       throw DatabaseException(message: e.toString());
     }
-  }
-}
-
-extension _FirstOrNull<E> on Iterable<E> {
-  E? get firstOrNull {
-    final it = iterator;
-    if (it.moveNext()) return it.current;
-    return null;
   }
 }

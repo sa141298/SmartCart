@@ -8,6 +8,7 @@ import 'package:smartcart/features/categories/presentation/cubit/category_cubit.
 import 'package:smartcart/features/categories/presentation/cubit/category_state.dart';
 import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
 import 'package:smartcart/shared/models/category.dart';
+import 'package:smartcart/shared/widgets/unit_text.dart';
 
 class ShoppingItemTile extends StatelessWidget {
   final ShoppingItemEntity item;
@@ -54,9 +55,18 @@ class ShoppingItemTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          '${item.quantityToBuy} × ${item.unit} · ${CurrencyFormatter.format(item.estimatedPrice)} c/u',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        child: Row(
+                          children: [
+                            Text(
+                              '${item.quantityToBuy} × ',
+                              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            ),
+                            UnitText(unit: item.unit),
+                            Text(
+                              ' · ${CurrencyFormatter.format(item.estimatedPrice)} c/u',
+                              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            ),
+                          ],
                         ),
                       ),
                       Padding(

@@ -12,10 +12,27 @@ class DashboardCubit extends Cubit<DashboardState> {
   final ShoppingRepository _shoppingRepo;
   final GetRestockSuggestions _restock;
 
+  StreamSubscription? _budgetSub;
+  StreamSubscription? _listsSub;
+  bool _isLoading = false;
+
   DashboardCubit(this._budgetRepo, this._shoppingRepo, this._restock)
-      : super(DashboardLoading());
+      : super(DashboardLoading()) {
+    _subscribe();
+  }
+
+  void _subscribe() {
+    _budgetSub = _budgetRepo.watchBudgets().listen((_) => _onDataChanged());
+    _listsSub = _shoppingRepo.watchActiveLists().listen((_) => _onDataChanged());
+  }
+
+  void _onDataChanged() {
+    if (!_isLoading) load();
+  }
 
   Future<void> load() async {
+    if (_isLoading) return;
+    _isLoading = true;
     emit(DashboardLoading());
     try {
       final budgets = await _budgetRepo
@@ -39,6 +56,15 @@ class DashboardCubit extends Cubit<DashboardState> {
       }
     } catch (e) {
       if (!isClosed) emit(DashboardError(e.toString()));
+    } finally {
+      _isLoading = false;
     }
+  }
+
+  @override
+  Future<void> close() {
+    _budgetSub?.cancel();
+    _listsSub?.cancel();
+    return super.close();
   }
 }

@@ -145,6 +145,11 @@ class ShoppingLocalDatasource {
     return _db.update(_db.shoppingItems).replace(companion);
   }
 
+  Future<ShoppingItem?> getItemById(int id) {
+    return (_db.select(_db.shoppingItems)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+  }
+
   Future<void> deleteItem(int id) {
     return (_db.delete(_db.shoppingItems)..where((t) => t.id.equals(id))).go();
   }

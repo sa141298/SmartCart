@@ -1,4 +1,5 @@
 import 'package:smartcart/shared/models/product_unit.dart';
+export 'package:smartcart/shared/models/product_unit.dart';
 
 class AppConstants {
   AppConstants._();

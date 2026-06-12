@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/shared/models/category.dart';
 
 class CategoryChip extends StatelessWidget {
@@ -18,22 +17,7 @@ class CategoryChip extends StatelessWidget {
 
   Color get _color {
     if (chipColor != null) return chipColor!;
-    switch (category) {
-      case 'meat':
-        return AppColors.catMeat;
-      case 'dairy':
-        return AppColors.catDairy;
-      case 'grains':
-        return AppColors.catGrains;
-      case 'cleaning':
-        return AppColors.catCleaning;
-      case 'fruits':
-        return AppColors.catFruits;
-      case 'personal':
-        return AppColors.catPersonal;
-      default:
-        return AppColors.catOther;
-    }
+    return ProductCategory.fromString(category).color;
   }
 
   String get _label {

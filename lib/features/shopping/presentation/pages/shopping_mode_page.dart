@@ -14,6 +14,7 @@ import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.da
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_state.dart';
 import 'package:smartcart/shared/models/category.dart';
 import 'package:smartcart/shared/widgets/sc_button.dart';
+import 'package:smartcart/shared/widgets/unit_text.dart';
 
 class ShoppingModePage extends StatefulWidget {
   final int listId;
@@ -737,9 +738,15 @@ class _ModeItemTileState extends State<_ModeItemTile> {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        Text(
-                          '${widget.item.unit} ×',
-                          style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            UnitText(unit: widget.item.unit),
+                            Text(
+                              ' ×',
+                              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                            ),
+                          ],
                         ),
                         const SizedBox(width: 4),
                         Expanded(
@@ -835,7 +842,7 @@ class _ModeItemImage extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: cat.color.withValues(alpha: 0.12),
+        color: cat.color.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(cat.icon, color: cat.color, size: 28),

@@ -150,6 +150,10 @@ class AppTheme {
         color: colorScheme.outlineVariant,
         thickness: 1,
       ),
+      iconTheme: IconThemeData(
+        color: colorScheme.onSurfaceVariant,
+        size: 24,
+      ),
     );
   }
 }
