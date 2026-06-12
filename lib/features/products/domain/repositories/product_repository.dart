@@ -12,4 +12,8 @@ abstract class ProductRepository {
   Future<void> deleteProduct(int id);
 
   Stream<List<Product>> watchAllProducts();
+
+  Stream<List<Product>> watchDefaultProducts();
+
+  Future<void> seedDefaults();
 }

@@ -56,6 +56,7 @@ class ShoppingCubit extends Cubit<ShoppingState> {
 
   void loadLists() {
     emit(ShoppingLoading());
+    _detailSub?.cancel();
     _listsSub?.cancel();
     _listsSub = _getActiveLists().listen(
       (lists) {
@@ -69,6 +70,7 @@ class ShoppingCubit extends Cubit<ShoppingState> {
 
   void loadDetail(int listId) {
     emit(ShoppingLoading());
+    _listsSub?.cancel();
     _detailSub?.cancel();
     _detailSub = _getListById(listId).listen(
       (list) {
@@ -226,7 +228,11 @@ class ShoppingCubit extends Cubit<ShoppingState> {
       if (quantity <= 0 && existing != null) {
         await _deleteItem(existing.id!);
       } else if (existing != null) {
-        await _updateItem(existing.copyWith(quantityToBuy: quantity));
+        await _updateItem(existing.copyWith(
+          quantityToBuy: quantity,
+          estimatedPrice: estimatedPrice,
+          unit: unit,
+        ));
       } else if (quantity > 0 && productId != null) {
         final item = ShoppingItemEntity(
           listId: listId,

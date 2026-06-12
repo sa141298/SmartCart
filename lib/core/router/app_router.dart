@@ -61,16 +61,16 @@ GoRouter createAppRouter() {
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: 'new',
-                    builder: (_, __) => BlocProvider.value(
-                      value: getIt<ProductsCubit>(),
+                    builder: (_, __) => BlocProvider(
+                      create: (_) => getIt<ProductsCubit>(),
                       child: const ProductFormPage(),
                     ),
                   ),
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: ':id',
-                    builder: (_, state) => BlocProvider.value(
-                      value: getIt<ProductsCubit>(),
+                    builder: (_, state) => BlocProvider(
+                      create: (_) => getIt<ProductsCubit>(),
                       child: ProductFormPage(
                         productId: int.parse(state.pathParameters['id']!),
                       ),
@@ -92,16 +92,16 @@ GoRouter createAppRouter() {
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: 'new',
-                    builder: (_, __) => BlocProvider.value(
-                      value: getIt<ShoppingCubit>(),
+                    builder: (_, __) => BlocProvider(
+                      create: (_) => getIt<ShoppingCubit>(),
                       child: const ShoppingListFormPage(),
                     ),
                   ),
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: ':id',
-                    builder: (_, state) => BlocProvider.value(
-                      value: getIt<ShoppingCubit>(),
+                    builder: (_, state) => BlocProvider(
+                      create: (_) => getIt<ShoppingCubit>(),
                       child: ShoppingDetailPage(
                         listId: int.parse(state.pathParameters['id']!),
                       ),
@@ -109,8 +109,8 @@ GoRouter createAppRouter() {
                     routes: [
                       GoRoute(
                         path: 'edit',
-                        builder: (_, state) => BlocProvider.value(
-                          value: getIt<ShoppingCubit>(),
+                        builder: (_, state) => BlocProvider(
+                          create: (_) => getIt<ShoppingCubit>(),
                           child: ShoppingListFormPage(
                             listId: int.parse(state.pathParameters['id']!),
                           ),
@@ -121,8 +121,8 @@ GoRouter createAppRouter() {
                         path: 'compra',
                         builder: (_, state) {
                           final extra = state.extra as Map<String, dynamic>?;
-                          return BlocProvider.value(
-                            value: getIt<ShoppingCubit>(),
+                          return                           BlocProvider(
+                            create: (_) => getIt<ShoppingCubit>(),
                             child: ShoppingModePage(
                               listId: int.parse(state.pathParameters['id']!),
                               budgetId: extra?['budgetId'] as int?,
@@ -135,8 +135,8 @@ GoRouter createAppRouter() {
                       GoRoute(
                         parentNavigatorKey: _rootNavigatorKey,
                         path: 'history',
-                        builder: (_, state) => BlocProvider.value(
-                          value: getIt<ShoppingCubit>(),
+                        builder: (_, state) => BlocProvider(
+                          create: (_) => getIt<ShoppingCubit>(),
                           child: PurchaseHistoryPage(
                             listId: int.parse(state.pathParameters['id']!),
                           ),
@@ -160,16 +160,16 @@ GoRouter createAppRouter() {
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: 'new',
-                    builder: (_, __) => BlocProvider.value(
-                      value: getIt<BudgetCubit>(),
+                    builder: (_, __) => BlocProvider(
+                      create: (_) => getIt<BudgetCubit>(),
                       child: const BudgetFormPage(),
                     ),
                   ),
                   GoRoute(
                     parentNavigatorKey: _rootNavigatorKey,
                     path: ':id',
-                    builder: (_, state) => BlocProvider.value(
-                      value: getIt<BudgetCubit>(),
+                    builder: (_, state) => BlocProvider(
+                      create: (_) => getIt<BudgetCubit>(),
                       child: BudgetDetailPage(
                         budgetId: int.parse(state.pathParameters['id']!),
                       ),
@@ -220,8 +220,8 @@ GoRouter createAppRouter() {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: '/purchases',
-        builder: (_, __) => BlocProvider.value(
-          value: getIt<ShoppingCubit>(),
+        builder: (_, __) => BlocProvider(
+          create: (_) => getIt<ShoppingCubit>(),
           child: const AllPurchaseHistoryPage(),
         ),
         routes: [

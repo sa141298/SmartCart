@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/core/theme/app_text_styles.dart';
 
 extension ContextExtensions on BuildContext {
@@ -26,15 +25,18 @@ extension ContextExtensions on BuildContext {
     bool isError = false,
     Duration duration = const Duration(seconds: 3),
   }) {
+    final colors = Theme.of(this).colorScheme;
     ScaffoldMessenger.of(this)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
             message,
-            style: AppTextStyles.body.copyWith(color: Colors.white),
+            style: AppTextStyles.body.copyWith(
+              color: isError ? colors.onError : colors.onInverseSurface,
+            ),
           ),
-          backgroundColor: isError ? AppColors.danger : Theme.of(this).colorScheme.onSurface,
+          backgroundColor: isError ? colors.error : colors.inverseSurface,
           behavior: SnackBarBehavior.floating,
           duration: duration,
           shape: RoundedRectangleBorder(

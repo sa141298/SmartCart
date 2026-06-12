@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:smartcart/core/database/database.dart' as _i87;
 import 'package:smartcart/core/domain/free_version_guard.dart' as _i161;
+import 'package:smartcart/core/theme/cubit/theme_cubit.dart' as _i358;
 import 'package:smartcart/features/budget/data/datasources/budget_local_datasource.dart'
     as _i209;
 import 'package:smartcart/features/budget/data/repositories/budget_repository_impl.dart'
@@ -94,6 +95,7 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     gh.lazySingleton<_i161.FreeVersionGuard>(() => _i161.FreeVersionGuard());
+    gh.lazySingleton<_i358.ThemeCubit>(() => _i358.ThemeCubit());
     gh.lazySingleton<_i209.BudgetLocalDatasource>(
         () => _i209.BudgetLocalDatasource(gh<_i87.AppDatabase>()));
     gh.lazySingleton<_i630.CategoryLocalDatasource>(
@@ -206,6 +208,7 @@ extension GetItInjectableX on _i174.GetIt {
           gh<_i435.SaveProduct>(),
           gh<_i268.DeleteProduct>(),
           gh<_i330.UpdateStock>(),
+          gh<_i311.ProductRepository>(),
         ));
     gh.factory<_i700.InventoryCubit>(() => _i700.InventoryCubit(
           gh<_i381.GetInventory>(),

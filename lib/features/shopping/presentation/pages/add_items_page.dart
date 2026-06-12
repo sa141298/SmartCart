@@ -31,11 +31,14 @@ class AddItemsPage extends StatefulWidget {
 
 class _AddItemsPageState extends State<AddItemsPage> {
   final Map<int, int> _quantities = {};
+  final Map<int, TextEditingController> _priceControllers = {};
   List<Product> _allProducts = [];
   List<Product> _filteredProducts = [];
+  List<Product> _defaultProducts = [];
   final TextEditingController _searchController = TextEditingController();
   String _selectedCategory = '';
   StreamSubscription<List<Product>>? _productSub;
+  StreamSubscription<List<Product>>? _defaultSub;
   bool _initialized = false;
   bool _showOnlySelected = false;
 
@@ -43,10 +46,23 @@ class _AddItemsPageState extends State<AddItemsPage> {
   void initState() {
     super.initState();
     widget.shoppingCubit.loadDetail(widget.listId);
+    getIt<ProductRepository>().seedDefaults();
     _productSub = getIt<ProductRepository>().watchAllProducts().listen(
       (products) {
         setState(() => _allProducts = products);
         _applyFilters();
+      },
+    );
+    _defaultSub = getIt<ProductRepository>().watchDefaultProducts().listen(
+      (products) {
+        setState(() {
+          _defaultProducts = products;
+          for (final p in products) {
+            if (p.id != null && !_priceControllers.containsKey(p.id)) {
+              _priceControllers[p.id!] = TextEditingController(text: '0');
+            }
+          }
+        });
       },
     );
   }
@@ -55,6 +71,10 @@ class _AddItemsPageState extends State<AddItemsPage> {
   void dispose() {
     _searchController.dispose();
     _productSub?.cancel();
+    _defaultSub?.cancel();
+    for (final c in _priceControllers.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -95,6 +115,23 @@ class _AddItemsPageState extends State<AddItemsPage> {
     );
   }
 
+  void _setDefaultQuantity(Product product, int quantity) {
+    final price = double.tryParse(_priceControllers[product.id]?.text.trim() ?? '0') ?? 0;
+    setState(() => _quantities[product.id!] = quantity);
+    if (quantity > 0 && price > 0) {
+      getIt<ProductRepository>().saveProduct(product.copyWith(estimatedPrice: price));
+    }
+    widget.shoppingCubit.upsertListItem(
+      listId: widget.listId,
+      productId: product.id,
+      productName: product.name,
+      category: product.category,
+      estimatedPrice: price,
+      unit: product.unit,
+      quantity: quantity,
+    );
+  }
+
   Future<void> _createProduct({String? initialName}) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -111,6 +148,13 @@ class _AddItemsPageState extends State<AddItemsPage> {
     for (final p in _allProducts) {
       final qty = _quantities[p.id] ?? 0;
       if (qty > 0) t += qty * p.estimatedPrice;
+    }
+    for (final p in _defaultProducts) {
+      final qty = _quantities[p.id] ?? 0;
+      if (qty > 0) {
+        final price = double.tryParse(_priceControllers[p.id]?.text.trim() ?? '0') ?? 0;
+        t += qty * price;
+      }
     }
     return t;
   }
@@ -154,8 +198,29 @@ class _AddItemsPageState extends State<AddItemsPage> {
           children: [
             _buildTotalBar(),
             _buildSearchBar(),
-            _buildCategoryChips(categories),
-            Expanded(child: _buildProductList()),
+            Expanded(
+              child: DefaultTabController(
+                length: 2,
+                child: Column(
+                  children: [
+                    TabBar(
+                      tabs: const [
+                        Tab(text: 'Sugerencias'),
+                        Tab(text: 'Catálogo'),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        children: [
+                          _buildSuggestionsTab(),
+                          _buildCatalogTab(categories),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -186,7 +251,7 @@ class _AddItemsPageState extends State<AddItemsPage> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: TextField(
         controller: _searchController,
         decoration: InputDecoration(
@@ -246,11 +311,11 @@ class _AddItemsPageState extends State<AddItemsPage> {
                   Icon(
                     Icons.filter_list,
                     size: 16,
-                    color: _showOnlySelected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: _showOnlySelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   if (_showOnlySelected) ...[
                     const SizedBox(width: 4),
-                    Text('$_selectedCount', style: const TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.w600)),
+                    Text('$_selectedCount', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onPrimary, fontWeight: FontWeight.w600)),
                   ],
                 ],
               ),
@@ -282,7 +347,7 @@ class _AddItemsPageState extends State<AddItemsPage> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? Colors.white : null,
+              color: selected ? Theme.of(context).colorScheme.onPrimary : null,
             ),
           ),
         ),
@@ -290,45 +355,105 @@ class _AddItemsPageState extends State<AddItemsPage> {
     );
   }
 
-  Widget _buildProductList() {
-    if (_allProducts.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
+  Widget _buildSuggestionsTab() {
+    final query = _searchController.text.trim().toLowerCase();
+    final suggestions = _defaultProducts.where((p) {
+      if (p.estimatedPrice > 0) return false;
+      if (query.isNotEmpty && !p.name.toLowerCase().contains(query)) return false;
+      return true;
+    }).toList();
 
-    if (_filteredProducts.isEmpty) {
-      final query = _searchController.text.trim();
+    if (suggestions.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
+            Icon(Icons.lightbulb_outline, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 8),
-            Text('No se encontraron productos', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            if (query.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                icon: const Icon(Icons.add, size: 18),
-                label: Text('Crear "$query"'),
-                onPressed: () => _createProduct(initialName: query),
-              ),
-            ],
+            Text(
+              query.isNotEmpty ? 'Sin sugerencias para "$query"' : 'No hay sugerencias disponibles',
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            ),
           ],
         ),
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      itemCount: _filteredProducts.length,
-      itemBuilder: (context, i) {
-        final product = _filteredProducts[i];
-        final qty = _quantities[product.id!] ?? 0;
-        return _ProductCard(
-          product: product,
-          quantity: qty,
-          onQuantityChanged: (q) => _setQuantity(product.id!, q),
-        );
-      },
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(
+            children: [
+              Icon(Icons.lightbulb_outline, size: 16, color: Theme.of(context).colorScheme.primary),
+              const SizedBox(width: 6),
+              Text(
+                '${suggestions.length} sugerencias',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.primary),
+              ),
+              const Spacer(),
+              Text('asigna precio y cantidad', style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+        ...suggestions.map((p) => _SuggestionCard(
+          product: p,
+          quantity: _quantities[p.id!] ?? 0,
+          priceController: _priceControllers[p.id!]!,
+          onQuantityChanged: (q) => _setDefaultQuantity(p, q),
+        )),
+      ],
+    );
+  }
+
+  Widget _buildCatalogTab(List<CategoryEntity> categories) {
+    final query = _searchController.text.trim();
+
+    if (_allProducts.isEmpty) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final noResults = _filteredProducts.isEmpty && query.isNotEmpty;
+
+    return Column(
+      children: [
+        _buildCategoryChips(categories),
+        Expanded(
+          child: noResults
+              ? Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.search_off, size: 48, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      const SizedBox(height: 8),
+                      Text('No se encontraron productos', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      if (query.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text('Crear "$query"'),
+                          onPressed: () => _createProduct(initialName: query),
+                        ),
+                      ],
+                    ],
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  itemCount: _filteredProducts.length,
+                  itemBuilder: (context, i) {
+                    final p = _filteredProducts[i];
+                    final qty = _quantities[p.id!] ?? 0;
+                    return _ProductCard(
+                      product: p,
+                      quantity: qty,
+                      onQuantityChanged: (q) => _setQuantity(p.id!, q),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
@@ -390,6 +515,98 @@ class _ProductCard extends StatelessWidget {
                 ),
               const SizedBox(width: 8),
               _CompactQtyChip(value: quantity, onChanged: onQuantityChanged),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SuggestionCard extends StatefulWidget {
+  final Product product;
+  final int quantity;
+  final TextEditingController priceController;
+  final ValueChanged<int> onQuantityChanged;
+
+  const _SuggestionCard({
+    required this.product,
+    required this.quantity,
+    required this.priceController,
+    required this.onQuantityChanged,
+  });
+
+  @override
+  State<_SuggestionCard> createState() => _SuggestionCardState();
+}
+
+class _SuggestionCardState extends State<_SuggestionCard> {
+  @override
+  Widget build(BuildContext context) {
+    final cat = ProductCategory.fromString(widget.product.category);
+    final price = double.tryParse(widget.priceController.text.trim()) ?? 0;
+    final total = widget.quantity * price;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: cat.color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(cat.icon, color: cat.color, size: 22),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.product.name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 90,
+                          height: 32,
+                          child: TextField(
+                            controller: widget.priceController,
+                            keyboardType: TextInputType.number,
+                            decoration: InputDecoration(
+                              prefixText: 'RD\$ ',
+                              prefixStyle: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
+                            ),
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(widget.product.unit, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (widget.quantity > 0)
+                Text(
+                  CurrencyFormatter.format(total),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primary),
+                ),
+              const SizedBox(width: 8),
+              _CompactQtyChip(value: widget.quantity, onChanged: widget.onQuantityChanged),
             ],
           ),
         ),

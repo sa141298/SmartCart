@@ -13,6 +13,7 @@ import 'package:smartcart/shared/widgets/sc_app_bar.dart';
 import 'package:smartcart/shared/widgets/sc_loading_widget.dart';
 import 'package:smartcart/shared/widgets/sc_photo_picker.dart';
 import 'package:smartcart/shared/widgets/sc_text_field.dart';
+import 'package:smartcart/shared/widgets/unit_selector.dart';
 
 class ProductFormPage extends StatefulWidget {
   final int? productId;
@@ -228,10 +229,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
             const SizedBox(height: 16),
 
             // --- Unidad ---
-            ScTextField(
+            UnitSelector(
               controller: _unitController,
-              label: 'Unidad',
-              hint: 'unidad, kg, litro...',
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'La unidad es requerida';
@@ -273,12 +272,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
             ElevatedButton(
               onPressed: _isSaving ? null : _save,
               child: _isSaving
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     )
                   : Text(_isEditing ? 'Guardar cambios' : 'Crear producto'),

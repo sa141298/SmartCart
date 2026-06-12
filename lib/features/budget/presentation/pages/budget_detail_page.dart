@@ -72,8 +72,6 @@ class _BudgetDetailPageState extends State<BudgetDetailPage> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'budget_detail_add_list',
         onPressed: () => _addList(),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Agregar lista'),
       ),

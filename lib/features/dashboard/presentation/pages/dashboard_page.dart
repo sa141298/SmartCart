@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smartcart/core/theme/app_colors.dart';
+import 'package:smartcart/core/theme/cubit/theme_cubit.dart';
 import 'package:smartcart/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:smartcart/features/dashboard/presentation/cubit/dashboard_state.dart';
 import 'package:smartcart/features/dashboard/presentation/widgets/budget_summary_card.dart';
@@ -30,6 +31,15 @@ class _DashboardPageState extends State<DashboardPage> {
       appBar: AppBar(
         title: const Text('SmartCart'),
         actions: [
+          BlocBuilder<ThemeCubit, ThemeMode>(
+            builder: (context, themeMode) {
+              return IconButton(
+                icon: Icon(themeMode == ThemeMode.dark ? Icons.light_mode : Icons.dark_mode),
+                tooltip: 'Cambiar tema',
+                onPressed: () => context.read<ThemeCubit>().toggle(),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'Historial de compras',

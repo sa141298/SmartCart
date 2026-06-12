@@ -37,7 +37,6 @@ class AppTextStyles {
   static TextStyle get button => GoogleFonts.nunito(
         fontSize: 16,
         fontWeight: FontWeight.w700,
-        color: Colors.white,
         letterSpacing: 0.2,
       );
 }

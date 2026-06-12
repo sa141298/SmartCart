@@ -42,11 +42,16 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
   final Set<String> _collapsed = {};
   String _searchQuery = '';
   String _sortBy = 'category';
+  bool _initialized = false;
 
   @override
   void initState() {
     super.initState();
-    context.read<ShoppingCubit>().loadDetail(widget.listId);
+    final cubit = context.read<ShoppingCubit>();
+    final st = cubit.state;
+    if (st is! ShoppingDetailLoaded || st.list.id != widget.listId) {
+      cubit.loadDetail(widget.listId);
+    }
   }
 
   @override
@@ -81,6 +86,11 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
     final id = item.id!;
     final newPrice = double.tryParse(_priceControllers[id]?.text ?? '');
     if (newPrice == null || newPrice == _originalPrices[id]) return;
+
+    final cubit = context.read<ShoppingCubit>();
+    await cubit.updateItem(item.copyWith(estimatedPrice: newPrice));
+
+    if (!mounted) return;
     final accepted = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -116,6 +126,12 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
         _collectedIds.add(itemId);
       }
     });
+    final cubit = context.read<ShoppingCubit>();
+    final st = cubit.state;
+    if (st is ShoppingDetailLoaded) {
+      final i = st.list.items.firstWhere((e) => e.id! == itemId);
+      cubit.updateItem(i.copyWith(isPurchased: _collectedIds.contains(itemId)));
+    }
   }
 
   void _toggleCategory(List<ShoppingItemEntity> items) {
@@ -129,6 +145,10 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
         }
       }
     });
+    final cubit = context.read<ShoppingCubit>();
+    for (final item in items) {
+      cubit.updateItem(item.copyWith(isPurchased: _collectedIds.contains(item.id!)));
+    }
   }
 
   void _decrement(int itemId) {
@@ -136,12 +156,23 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
       final current = _quantities[itemId] ?? 1;
       if (current > 1) _quantities[itemId] = current - 1;
     });
+    _persistQuantity(itemId);
   }
 
   void _increment(int itemId) {
     setState(() {
       _quantities[itemId] = (_quantities[itemId] ?? 1) + 1;
     });
+    _persistQuantity(itemId);
+  }
+
+  void _persistQuantity(int itemId) {
+    final cubit = context.read<ShoppingCubit>();
+    final st = cubit.state;
+    if (st is ShoppingDetailLoaded) {
+      final i = st.list.items.firstWhere((e) => e.id! == itemId);
+      cubit.updateItem(i.copyWith(quantityToBuy: _quantities[itemId] ?? 1));
+    }
   }
 
   double _itemTotal(int itemId) {
@@ -151,9 +182,18 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
   }
 
   double get _totalCollected {
+    final cubit = context.read<ShoppingCubit>();
+    final st = cubit.state;
+    if (st is! ShoppingDetailLoaded) return 0;
     double total = 0;
-    for (final id in _collectedIds) {
-      total += _itemTotal(id);
+    for (final item in st.list.items) {
+      final isCollected = _collectedIds.contains(item.id!) ||
+          (!_initialized && item.isPurchased);
+      if (isCollected) {
+        final qty = _quantities[item.id!] ?? item.quantityToBuy;
+        final price = double.tryParse(_priceControllers[item.id!]?.text ?? '') ?? item.estimatedPrice;
+        total += qty * price;
+      }
     }
     return total;
   }
@@ -202,7 +242,10 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
           }
           final list = state.list;
           final totalItems = list.items.length;
-          final progress = totalItems > 0 ? _collectedIds.length / totalItems : 0.0;
+          final collectedCount = _initialized
+              ? _collectedIds.length
+              : list.items.where((i) => i.isPurchased).length;
+          final progress = totalItems > 0 ? collectedCount / totalItems : 0.0;
 
           return AppBar(
             toolbarHeight: 90,
@@ -231,8 +274,8 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
                             child: LinearProgressIndicator(value: progress, minHeight: 24, backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest, color: AppColors.primary),
                           ),
                           Text(
-                            '${_collectedIds.length}/$totalItems',
-                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white),
+                            '$collectedCount/$totalItems',
+                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface),
                           ),
                         ],
                       ),
@@ -280,12 +323,23 @@ class _ShoppingModePageState extends State<ShoppingModePage> {
           );
         },
       ),
-      bottomNavigationBar: _ModeBottomBar(totalCollected: _totalCollected, onComplete: _complete),
+      bottomNavigationBar: BlocBuilder<ShoppingCubit, ShoppingState>(
+        builder: (context, state) {
+          return _ModeBottomBar(totalCollected: _totalCollected, onComplete: _complete);
+        },
+      ),
     );
   }
 
   Widget _buildBody(ShoppingListEntity list) {
     if (list.items.isEmpty) return const Center(child: Text('No hay items en esta lista'));
+
+    if (!_initialized) {
+      for (final item in list.items) {
+        if (item.isPurchased) _collectedIds.add(item.id!);
+      }
+      _initialized = true;
+    }
 
     for (final item in list.items) {
       _ensureInit(item);
@@ -451,7 +505,7 @@ class _SortBtn extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: active ? AppColors.primary : Theme.of(context).colorScheme.outlineVariant),
         ),
-        child: Icon(icon, size: 18, color: active ? Colors.white : null),
+        child: Icon(icon, size: 18, color: active ? Theme.of(context).colorScheme.onPrimary : null),
       ),
     );
   }

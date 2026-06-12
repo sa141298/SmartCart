@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 
 class ScLoadingWidget extends StatelessWidget {
   final int itemCount;
@@ -26,14 +25,15 @@ class _ShimmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Shimmer.fromColors(
-      baseColor: isDark ? AppColors.cardDark : AppColors.borderLight,
-      highlightColor: isDark ? AppColors.surfaceDark : AppColors.backgroundLight,
+      baseColor: isDark ? colors.surfaceContainer : colors.surfaceContainerHighest,
+      highlightColor: isDark ? colors.surfaceContainerHighest : colors.surface,
       child: Container(
         height: 72,
         decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : AppColors.surfaceLight,
+          color: isDark ? colors.surfaceContainerHigh : colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(16),
         ),
       ),

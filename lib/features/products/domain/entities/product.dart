@@ -10,6 +10,7 @@ class Product extends Equatable {
   final String? notes;
   final String? imagePath;
   final int minStock;
+  final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -23,6 +24,7 @@ class Product extends Equatable {
     this.notes,
     this.imagePath,
     required this.minStock,
+    this.isDefault = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -37,6 +39,7 @@ class Product extends Equatable {
     String? notes,
     String? imagePath,
     int? minStock,
+    bool? isDefault,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -50,6 +53,7 @@ class Product extends Equatable {
       notes: notes ?? this.notes,
       imagePath: imagePath ?? this.imagePath,
       minStock: minStock ?? this.minStock,
+      isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -66,6 +70,7 @@ class Product extends Equatable {
         notes,
         imagePath,
         minStock,
+        isDefault,
         createdAt,
         updatedAt,
       ];

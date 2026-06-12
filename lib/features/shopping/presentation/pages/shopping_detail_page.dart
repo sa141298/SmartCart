@@ -35,7 +35,11 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
   @override
   void initState() {
     super.initState();
-    context.read<ShoppingCubit>().loadDetail(widget.listId);
+    final cubit = context.read<ShoppingCubit>();
+    final st = cubit.state;
+    if (st is! ShoppingDetailLoaded || st.list.id != widget.listId) {
+      cubit.loadDetail(widget.listId);
+    }
     _loadProductImages();
   }
 
@@ -112,8 +116,7 @@ class _ShoppingDetailPageState extends State<ShoppingDetailPage> {
       floatingActionButton: FloatingActionButton(
         heroTag: 'shopping_detail_add_item',
         onPressed: () => _showAddItem(context),
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add),
       ),
       body: BlocBuilder<ShoppingCubit, ShoppingState>(
         builder: (context, state) {

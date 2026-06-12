@@ -18,9 +18,9 @@ class _BudgetSummaryCardState extends State<BudgetSummaryCard> {
   @override
   Widget build(BuildContext context) {
     final summary = widget.summary;
-    final color = summary.isOverBudget
+    final color = summary.isConsumedOverBudget
         ? AppColors.danger
-        : summary.isNearLimit
+        : summary.isConsumedNearLimit
             ? AppColors.warning
             : AppColors.primary;
 
@@ -38,13 +38,54 @@ class _BudgetSummaryCardState extends State<BudgetSummaryCard> {
                   Text('Presupuesto activo', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   Text(summary.budget.name, style: Theme.of(context).textTheme.titleLarge),
                   const SizedBox(height: 12),
-                  LinearProgressIndicator(value: summary.progressPercent, color: color),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      height: 18,
+                      child: Stack(
+                        children: [
+                          LinearProgressIndicator(
+                            value: summary.progressPercent,
+                            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                            color: Colors.amber.withValues(alpha: 0.55),
+                            minHeight: 18,
+                          ),
+                          LinearProgressIndicator(
+                            value: summary.consumedPercent,
+                            backgroundColor: Colors.transparent,
+                            color: color,
+                            minHeight: 18,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Planeado: ${CurrencyFormatter.format(summary.plannedTotal)}'),
-                      Text('Restante: ${CurrencyFormatter.format(summary.remainingAmount)}'),
+                      _LegendDot(
+                        color: color,
+                        label: 'Consumido: ${CurrencyFormatter.format(summary.consumedTotal)}',
+                      ),
+                      _LegendDot(
+                        color: Colors.amber.shade700,
+                        label: 'Esperado: ${CurrencyFormatter.format(summary.plannedTotal)}',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Presupuesto: ${CurrencyFormatter.format(summary.budget.totalAmount)}',
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                      Text(
+                        'Restante: ${CurrencyFormatter.format(summary.remainingFromConsumed)}',
+                        style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 4),
@@ -114,6 +155,24 @@ class _BudgetSummaryCardState extends State<BudgetSummaryCard> {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final String label;
+  const _LegendDot({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(fontSize: 13)),
+      ],
     );
   }
 }

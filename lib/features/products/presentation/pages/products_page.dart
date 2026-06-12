@@ -145,8 +145,6 @@ class _ProductsPageState extends State<ProductsPage> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'products_add',
         onPressed: () => context.push('/products/new'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Agregar'),
       ),

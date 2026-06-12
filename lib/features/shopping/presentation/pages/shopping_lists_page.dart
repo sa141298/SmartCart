@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_state.dart';
 import 'package:smartcart/features/shopping/presentation/widgets/shopping_list_card.dart';
@@ -31,8 +30,6 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'shopping_lists_new',
         onPressed: () => context.push('/shopping/new'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Nueva lista'),
       ),
@@ -45,7 +42,10 @@ class _ShoppingListsPageState extends State<ShoppingListsPage> {
           }
         },
         builder: (context, state) {
-          if (state is ShoppingLoading) return const ScLoadingWidget();
+          if (state is ShoppingLoading ||
+              state is ShoppingInitial) {
+            return const ScLoadingWidget();
+          }
           if (state is ShoppingError) {
             return ScErrorWidget(
               message: state.message,

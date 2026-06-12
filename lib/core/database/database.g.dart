@@ -70,6 +70,16 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       type: DriftSqlType.int,
       requiredDuringInsert: false,
       defaultValue: const Constant(1));
+  static const VerificationMeta _isDefaultMeta =
+      const VerificationMeta('isDefault');
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+      'is_default', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('CHECK ("is_default" IN (0, 1))'),
+      defaultValue: const Constant(false));
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -97,6 +107,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         notes,
         imagePath,
         minStock,
+        isDefault,
         createdAt,
         updatedAt
       ];
@@ -151,6 +162,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       context.handle(_minStockMeta,
           minStock.isAcceptableOrUnknown(data['min_stock']!, _minStockMeta));
     }
+    if (data.containsKey('is_default')) {
+      context.handle(_isDefaultMeta,
+          isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -186,6 +201,8 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
           .read(DriftSqlType.string, data['${effectivePrefix}image_path']),
       minStock: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}min_stock'])!,
+      isDefault: attachedDatabase.typeMapping
+          .read(DriftSqlType.bool, data['${effectivePrefix}is_default'])!,
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       updatedAt: attachedDatabase.typeMapping
@@ -209,6 +226,7 @@ class Product extends DataClass implements Insertable<Product> {
   final String? notes;
   final String? imagePath;
   final int minStock;
+  final bool isDefault;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Product(
@@ -221,6 +239,7 @@ class Product extends DataClass implements Insertable<Product> {
       this.notes,
       this.imagePath,
       required this.minStock,
+      required this.isDefault,
       required this.createdAt,
       required this.updatedAt});
   @override
@@ -241,6 +260,7 @@ class Product extends DataClass implements Insertable<Product> {
       map['image_path'] = Variable<String>(imagePath);
     }
     map['min_stock'] = Variable<int>(minStock);
+    map['is_default'] = Variable<bool>(isDefault);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -261,6 +281,7 @@ class Product extends DataClass implements Insertable<Product> {
           ? const Value.absent()
           : Value(imagePath),
       minStock: Value(minStock),
+      isDefault: Value(isDefault),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -279,6 +300,7 @@ class Product extends DataClass implements Insertable<Product> {
       notes: serializer.fromJson<String?>(json['notes']),
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       minStock: serializer.fromJson<int>(json['minStock']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -296,6 +318,7 @@ class Product extends DataClass implements Insertable<Product> {
       'notes': serializer.toJson<String?>(notes),
       'imagePath': serializer.toJson<String?>(imagePath),
       'minStock': serializer.toJson<int>(minStock),
+      'isDefault': serializer.toJson<bool>(isDefault),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -311,6 +334,7 @@ class Product extends DataClass implements Insertable<Product> {
           Value<String?> notes = const Value.absent(),
           Value<String?> imagePath = const Value.absent(),
           int? minStock,
+          bool? isDefault,
           DateTime? createdAt,
           DateTime? updatedAt}) =>
       Product(
@@ -323,6 +347,7 @@ class Product extends DataClass implements Insertable<Product> {
         notes: notes.present ? notes.value : this.notes,
         imagePath: imagePath.present ? imagePath.value : this.imagePath,
         minStock: minStock ?? this.minStock,
+        isDefault: isDefault ?? this.isDefault,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
       );
@@ -339,6 +364,7 @@ class Product extends DataClass implements Insertable<Product> {
       notes: data.notes.present ? data.notes.value : this.notes,
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       minStock: data.minStock.present ? data.minStock.value : this.minStock,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -356,6 +382,7 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('notes: $notes, ')
           ..write('imagePath: $imagePath, ')
           ..write('minStock: $minStock, ')
+          ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -364,7 +391,7 @@ class Product extends DataClass implements Insertable<Product> {
 
   @override
   int get hashCode => Object.hash(id, name, category, brand, estimatedPrice,
-      unit, notes, imagePath, minStock, createdAt, updatedAt);
+      unit, notes, imagePath, minStock, isDefault, createdAt, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -378,6 +405,7 @@ class Product extends DataClass implements Insertable<Product> {
           other.notes == this.notes &&
           other.imagePath == this.imagePath &&
           other.minStock == this.minStock &&
+          other.isDefault == this.isDefault &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -392,6 +420,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String?> notes;
   final Value<String?> imagePath;
   final Value<int> minStock;
+  final Value<bool> isDefault;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const ProductsCompanion({
@@ -404,6 +433,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.notes = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.minStock = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -417,6 +447,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.notes = const Value.absent(),
     this.imagePath = const Value.absent(),
     this.minStock = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   })  : name = Value(name),
@@ -431,6 +462,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<String>? notes,
     Expression<String>? imagePath,
     Expression<int>? minStock,
+    Expression<bool>? isDefault,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -444,6 +476,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (notes != null) 'notes': notes,
       if (imagePath != null) 'image_path': imagePath,
       if (minStock != null) 'min_stock': minStock,
+      if (isDefault != null) 'is_default': isDefault,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -459,6 +492,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       Value<String?>? notes,
       Value<String?>? imagePath,
       Value<int>? minStock,
+      Value<bool>? isDefault,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt}) {
     return ProductsCompanion(
@@ -471,6 +505,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       notes: notes ?? this.notes,
       imagePath: imagePath ?? this.imagePath,
       minStock: minStock ?? this.minStock,
+      isDefault: isDefault ?? this.isDefault,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -506,6 +541,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (minStock.present) {
       map['min_stock'] = Variable<int>(minStock.value);
     }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -527,6 +565,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('notes: $notes, ')
           ..write('imagePath: $imagePath, ')
           ..write('minStock: $minStock, ')
+          ..write('isDefault: $isDefault, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -3811,6 +3850,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<String?> notes,
   Value<String?> imagePath,
   Value<int> minStock,
+  Value<bool> isDefault,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -3824,6 +3864,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String?> notes,
   Value<String?> imagePath,
   Value<int> minStock,
+  Value<bool> isDefault,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
 });
@@ -3914,6 +3955,9 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<int> get minStock => $composableBuilder(
       column: $table.minStock, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -4022,6 +4066,9 @@ class $$ProductsTableOrderingComposer
   ColumnOrderings<int> get minStock => $composableBuilder(
       column: $table.minStock, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+      column: $table.isDefault, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -4064,6 +4111,9 @@ class $$ProductsTableAnnotationComposer
 
   GeneratedColumn<int> get minStock =>
       $composableBuilder(column: $table.minStock, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4168,6 +4218,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             Value<String?> imagePath = const Value.absent(),
             Value<int> minStock = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
           }) =>
@@ -4181,6 +4232,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             notes: notes,
             imagePath: imagePath,
             minStock: minStock,
+            isDefault: isDefault,
             createdAt: createdAt,
             updatedAt: updatedAt,
           ),
@@ -4194,6 +4246,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             Value<String?> notes = const Value.absent(),
             Value<String?> imagePath = const Value.absent(),
             Value<int> minStock = const Value.absent(),
+            Value<bool> isDefault = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
           }) =>
@@ -4207,6 +4260,7 @@ class $$ProductsTableTableManager extends RootTableManager<
             notes: notes,
             imagePath: imagePath,
             minStock: minStock,
+            isDefault: isDefault,
             createdAt: createdAt,
             updatedAt: updatedAt,
           ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/core/theme/app_text_styles.dart';
 
 enum ScButtonVariant { primary, secondary, outline, danger }
@@ -24,13 +23,18 @@ class ScButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final spinnerColor = variant == ScButtonVariant.danger
+        ? colors.onError
+        : colors.onPrimary;
+
     final child = isLoading
-        ? const SizedBox(
+        ? SizedBox(
             width: 22,
             height: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: Colors.white,
+              color: spinnerColor,
             ),
           )
         : Row(
@@ -49,8 +53,8 @@ class ScButton extends StatelessWidget {
       ScButtonVariant.primary => ElevatedButton(
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
             textStyle: AppTextStyles.button,
           ),
           child: child,
@@ -58,10 +62,10 @@ class ScButton extends StatelessWidget {
       ScButtonVariant.secondary => ElevatedButton(
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-            foregroundColor: AppColors.primary,
+            backgroundColor: colors.primaryContainer,
+            foregroundColor: colors.onPrimaryContainer,
             elevation: 0,
-            textStyle: AppTextStyles.button.copyWith(color: AppColors.primary),
+            textStyle: AppTextStyles.button.copyWith(color: colors.onPrimaryContainer),
           ),
           child: child,
         ),
@@ -72,8 +76,8 @@ class ScButton extends StatelessWidget {
       ScButtonVariant.danger => ElevatedButton(
           onPressed: isLoading ? null : onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.danger,
-            foregroundColor: Colors.white,
+            backgroundColor: colors.error,
+            foregroundColor: colors.onError,
             textStyle: AppTextStyles.button,
           ),
           child: child,

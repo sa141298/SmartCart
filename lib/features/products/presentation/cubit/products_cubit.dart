@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:smartcart/features/products/domain/entities/product.dart';
+import 'package:smartcart/features/products/domain/repositories/product_repository.dart';
 import 'package:smartcart/features/products/domain/usecases/delete_product.dart';
 import 'package:smartcart/features/products/domain/usecases/get_all_products.dart';
 import 'package:smartcart/features/products/domain/usecases/save_product.dart';
@@ -15,6 +16,7 @@ class ProductsCubit extends Cubit<ProductsState> {
   final SaveProduct _saveProduct;
   final DeleteProduct _deleteProduct;
   final UpdateStock _updateStock;
+  final ProductRepository _repository;
 
   StreamSubscription<List<Product>>? _subscription;
 
@@ -23,10 +25,12 @@ class ProductsCubit extends Cubit<ProductsState> {
     this._saveProduct,
     this._deleteProduct,
     this._updateStock,
+    this._repository,
   ) : super(ProductsLoading());
 
   void loadProducts() {
     emit(ProductsLoading());
+    _seedIfNeeded();
     _subscription?.cancel();
     _subscription = _getAllProducts().listen(
       (products) {
@@ -84,6 +88,14 @@ class ProductsCubit extends Cubit<ProductsState> {
       await _updateStock(productId: productId, minStock: minStock);
     } catch (e) {
       if (!isClosed) emit(ProductsError(e.toString()));
+    }
+  }
+
+  Future<void> _seedIfNeeded() async {
+    try {
+      await _repository.seedDefaults();
+    } catch (_) {
+      // Silently fail; user-created products already exist
     }
   }
 

@@ -16,6 +16,7 @@ extension ProductRowMapper on Product {
       notes: notes,
       imagePath: imagePath,
       minStock: minStock,
+      isDefault: isDefault,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -35,6 +36,7 @@ extension ProductEntityMapper on entity.Product {
       notes: Value(notes),
       imagePath: Value(imagePath),
       minStock: Value(minStock),
+      isDefault: Value(isDefault),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -50,6 +52,7 @@ class ProductLocalDatasource {
   // --- CONSULTAS ---
   Future<List<Product>> getAllProducts() {
     return (_db.select(_db.products)
+          ..where((t) => t.isDefault.equals(false) | t.estimatedPrice.isBiggerThan(const Constant(0.0)))
           ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .get();
   }
@@ -61,8 +64,35 @@ class ProductLocalDatasource {
 
   Stream<List<Product>> watchAllProducts() {
     return (_db.select(_db.products)
+          ..where((t) => t.isDefault.equals(false) | t.estimatedPrice.isBiggerThan(const Constant(0.0)))
           ..orderBy([(t) => OrderingTerm.asc(t.name)]))
         .watch();
+  }
+
+  Stream<List<Product>> watchDefaultProducts() {
+    return (_db.select(_db.products)
+          ..where((t) => t.isDefault.equals(true))
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .watch();
+  }
+
+  Future<int> countDefault() {
+    return _db
+        .customSelect('SELECT COUNT(*) as cnt FROM products WHERE is_default = 1')
+        .getSingle()
+        .then((row) => row.read<int>('cnt'));
+  }
+
+  Future<void> deleteAllDefaults() {
+    return (_db.delete(_db.products)..where((t) => t.isDefault.equals(true))).go();
+  }
+
+  Future<void> batchInsertDefaults(List<ProductsCompanion> products) {
+    return _db.batch((batch) {
+      for (final p in products) {
+        batch.insert(_db.products, p);
+      }
+    });
   }
 
   // --- ESCRITURA ---

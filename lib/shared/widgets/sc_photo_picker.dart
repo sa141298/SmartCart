@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/core/theme/app_text_styles.dart';
 
 class ScPhotoPicker extends StatelessWidget {
@@ -59,7 +58,7 @@ class ScPhotoPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasImage =
         currentImagePath != null && File(currentImagePath!).existsSync();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).colorScheme;
 
     return GestureDetector(
       onTap: () => _pick(context),
@@ -67,10 +66,10 @@ class ScPhotoPicker extends StatelessWidget {
         width: double.infinity,
         height: 140,
         decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : AppColors.backgroundLight,
+          color: colors.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            color: colors.outlineVariant,
             width: 1.5,
           ),
         ),
@@ -90,13 +89,13 @@ class ScPhotoPicker extends StatelessWidget {
                   Icon(
                     Icons.add_a_photo_outlined,
                     size: 32,
-                    color: isDark ? AppColors.textDark : AppColors.textSecondary,
+                    color: colors.onSurfaceVariant,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Agregar foto',
                     style: AppTextStyles.caption.copyWith(
-                      color: isDark ? AppColors.textDark : AppColors.textSecondary,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],

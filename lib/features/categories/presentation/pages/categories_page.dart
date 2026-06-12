@@ -42,8 +42,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'categories_new',
         onPressed: () => context.push('/categories/new'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Nueva'),
       ),

@@ -12,6 +12,7 @@ import 'package:smartcart/features/shopping/domain/entities/shopping_item.dart';
 import 'package:smartcart/features/shopping/presentation/cubit/shopping_cubit.dart';
 import 'package:smartcart/shared/widgets/sc_button.dart';
 import 'package:smartcart/shared/widgets/sc_text_field.dart';
+import 'package:smartcart/shared/widgets/unit_selector.dart';
 
 class AddItemBottomSheet extends StatefulWidget {
   final int listId;
@@ -262,11 +263,7 @@ class _AddItemBottomSheetState extends State<AddItemBottomSheet> {
             const SizedBox(height: 12),
 
             // --- Unidad ---
-            ScTextField(
-              controller: _unitController,
-              label: 'Unidad',
-              hint: 'unidad, kg, litro...',
-            ),
+            UnitSelector(controller: _unitController),
             const SizedBox(height: 12),
 
             // --- Categoría ---

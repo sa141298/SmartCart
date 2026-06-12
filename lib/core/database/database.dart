@@ -19,6 +19,7 @@ class Products extends Table {
   TextColumn get notes => text().nullable()();
   TextColumn get imagePath => text().nullable()();
   IntColumn get minStock => integer().withDefault(const Constant(1))();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
@@ -131,7 +132,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +144,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 3) {
             await m.createTable(purchaseHistory);
             await m.createTable(purchaseHistoryItems);
+          }
+          if (from < 4) {
+            await m.addColumn(products, products.isDefault);
           }
         },
       );

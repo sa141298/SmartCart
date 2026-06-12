@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartcart/core/theme/app_colors.dart';
 import 'package:smartcart/features/budget/presentation/cubit/budget_cubit.dart';
 import 'package:smartcart/features/budget/presentation/cubit/budget_state.dart';
 import 'package:smartcart/features/budget/presentation/widgets/budget_card.dart';
@@ -31,8 +30,6 @@ class _BudgetsPageState extends State<BudgetsPage> {
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'budgets_new',
         onPressed: () => context.push('/budget/new'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         icon: const Icon(Icons.add),
         label: const Text('Nuevo'),
       ),
